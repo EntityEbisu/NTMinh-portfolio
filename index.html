@@ -3,1147 +3,770 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nguyễn Trọng Minh — AI Engineer [PIXEL]</title>
-  <meta name="description" content="AI Engineer portfolio — pixel theme" />
+  <title>Nguyễn Trọng Minh — AI Engineer</title>
+  <meta name="description" content="Portfolio of Nguyễn Trọng Minh — AI Engineer building semi-automated content moderation, clinical RAG systems, VLM OCR pipelines, and on-device speech AI." />
   <meta name="author" content="ntminh" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet" />
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" />
-
-  <style>
-    /* ===== Theme Variables ===== */
-    :root {
-      --primary: #a855f7;   --primary-light: #c084fc;   --primary-dark: #7c3aed;
-      --secondary: #22d3ee;  --accent: #f472b6;          --accent-warm: #fb923c;
-
-      --bg-deep: #0a001a;    --bg-dark: #12002a;
-      --bg-card: rgba(20,0,48,0.85);  --bg-card-solid: #140030;
-      --text-primary: #eeeaff;  --text-secondary: #c4b5fd;  --text-muted: #7c6da4;
-      --border-color: rgba(168,85,247,0.25);  --border-glow: rgba(168,85,247,0.5);
-      --shadow-pixel: 4px 4px 0px 0px rgba(0,0,0,0.6);
-      --shadow-pixel-hover: 6px 6px 0px 0px rgba(0,0,0,0.6);
-      --pixel-color: rgba(168,85,247,1);
-      --crt-bg: rgba(0,0,0,0.08);
-    }
-
-    body.light-mode {
-      --primary: #059669;   --primary-light: #34d399;   --primary-dark: #047857;
-      --secondary: #0ea5e9;  --accent: #f59e0b;          --accent-warm: #f97316;
-      --bg-deep: #fafdf8;    --bg-dark: #f0faf0;
-      --bg-card: rgba(255,255,255,0.85);  --bg-card-solid: #ffffff;
-      --text-primary: #052e16;  --text-secondary: #166534;  --text-muted: #6b7280;
-      --border-color: rgba(5,150,105,0.2);  --border-glow: rgba(5,150,105,0.3);
-      --shadow-pixel: 4px 4px 0px 0px rgba(5,46,22,0.08);
-      --shadow-pixel-hover: 6px 6px 0px 0px rgba(5,46,22,0.1);
-      --pixel-color: rgba(5,150,105,1);
-      --crt-bg: rgba(0,0,0,0.015);
-    }
-
-    /* ===== Reset & Base ===== */
-    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
-    body {
-      font-family: 'VT323', 'Courier New', monospace;
-      background: var(--bg-deep);
-      color: var(--text-primary);
-      line-height: 1.6;
-      overflow-x: hidden;
-      font-size: 1.15rem;
-      transition: background 0.35s, color 0.35s;
-      scrollbar-width: none;
-    }
-    body::-webkit-scrollbar { display: none; }
-    h1, h2, h3, h4, h5, h6 { font-family: 'Press Start 2P', monospace; font-weight: 400; line-height: 1.4; letter-spacing: 0; }
-    a { text-decoration: none; color: inherit; transition: none; }
-    a:hover { color: var(--primary-light) !important; }
-    ::-webkit-scrollbar { width: 8px; }
-    ::-webkit-scrollbar-track { background: var(--bg-deep); }
-    ::-webkit-scrollbar-thumb { background: var(--primary-dark); border: 2px solid var(--bg-deep); }
-
-    /* ===== CRT Overlays ===== */
-    body::before {
-      content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 9998;
-      background: repeating-linear-gradient(0deg, transparent, transparent 2px, var(--crt-bg) 2px, var(--crt-bg) 4px);
-      transition: background 0.35s;
-    }
-    body::after {
-      content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 9998;
-      background: radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.35) 100%);
-      transition: background 0.35s;
-    }
-    body.light-mode::after { background: radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.06) 100%); }
-
-    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
-
-    /* ===== Canvases ===== */
-    #pixelBoard {
-      position: fixed; top: 0; left: 0;
-      width: 100%; height: 100%;
-      z-index: -1; pointer-events: none; display: block;
-      image-rendering: pixelated;
-    }
-
-    /* ===== Preloader ===== */
-    #preloader {
-      position: fixed; inset: 0; z-index: 99999;
-      background: var(--bg-deep); display: flex; align-items: center; justify-content: center;
-      flex-direction: column; gap: 32px;
-      transition: opacity 0.3s step-end, visibility 0.3s step-end;
-    }
-    #preloader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-    .loader-text-pixel { font-family: 'Press Start 2P', monospace; font-size: 0.7rem; color: var(--primary-light); animation: blink 1s step-end infinite; }
-    .loader-bar { width: 160px; height: 16px; border: 3px solid var(--primary); background: var(--bg-card-solid); position: relative; }
-    .loader-bar-fill { height: 100%; width: 0%; background: var(--primary); animation: loadFill 0.8s step-end forwards; }
-    @keyframes loadFill { to { width: 100%; } }
-    @keyframes blink { 50% { opacity: 0; } }
-
-    /* ===== Navigation ===== */
-    .navbar {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
-      padding: 12px 0; transition: none;
-      background: var(--bg-dark);
-      border-bottom: 3px solid var(--primary);
-      box-shadow: var(--shadow-pixel);
-    }
-    .navbar .container { display: flex; align-items: center; justify-content: space-between; }
-    .navbar-brand { font-family: 'Press Start 2P', monospace; font-size: 0.95rem; color: var(--primary-light); display: flex; align-items: center; gap: 6px; }
-    .navbar-brand .brand-dot { display: inline-block; width: 10px; height: 10px; background: var(--primary-light); animation: blink 1s step-end infinite; }
-    .nav-links { display: flex; align-items: center; gap: 4px; list-style: none; }
-    .nav-links a { padding: 8px 14px; font-family: 'Press Start 2P', monospace; font-size: 0.55rem; color: var(--text-muted); border: 2px solid transparent; }
-    .nav-links a:hover, .nav-links a.active { border-color: var(--primary); color: var(--text-primary); background: rgba(168,85,247,0.08); }
-    .nav-links a.active { border-color: var(--primary); color: var(--primary-light); background: rgba(168,85,247,0.12); }
-
-    .theme-toggle {
-      font-family: 'Press Start 2P', monospace; font-size: 0.55rem;
-      width: 42px; height: 42px;
-      display: inline-flex; align-items: center; justify-content: center;
-      padding: 0; border: 3px solid var(--border-color);
-      background: var(--bg-card-solid); color: var(--text-muted);
-      cursor: pointer; transition: none; margin-left: 8px;
-      box-shadow: var(--shadow-pixel);
-    }
-    .theme-toggle:hover { border-color: var(--primary); color: var(--primary-light); transform: translate(-2px, -2px); box-shadow: var(--shadow-pixel-hover); }
-    .theme-toggle:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0px 0px rgba(0,0,0,0.6); }
-    .theme-toggle i { font-size: 1.1rem; }
-
-    .nav-toggle { display: none; background: none; border: 2px solid var(--border-color); color: var(--text-primary); font-size: 1rem; cursor: pointer; padding: 8px 12px; font-family: 'Press Start 2P', monospace; }
-
-    /* ===== Hero ===== */
-    .hero { min-height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 140px 24px 100px; position: relative; }
-    .hero-content { position: relative; z-index: 1; max-width: 800px; }
-    .status-badge {
-      display: inline-flex; align-items: center; gap: 10px;
-      padding: 8px 20px; border: 3px solid var(--secondary);
-      background: rgba(34,211,238,0.06);
-      font-family: 'Press Start 2P', monospace; font-size: 0.5rem;
-      color: var(--secondary); margin-bottom: 36px;
-      box-shadow: var(--shadow-pixel);
-    }
-    .status-badge .dot { width: 10px; height: 10px; background: var(--secondary); animation: blink 1s step-end infinite; }
-    .hero h1 { font-size: clamp(1.8rem, 4.5vw, 3.2rem); line-height: 1.3; margin-bottom: 20px; }
-    .hero h1 .pixel-glow { color: var(--primary-light); text-shadow: 3px 3px 0 var(--primary-dark), 6px 6px 0 rgba(168,85,247,0.2); }
-    body.light-mode .hero h1 .pixel-glow { text-shadow: 3px 3px 0 rgba(168,85,247,0.3), 6px 6px 0 rgba(168,85,247,0.1); }
-    .typed-wrapper { font-size: clamp(1rem, 2vw, 1.3rem); margin-bottom: 24px; min-height: 2rem; }
-    .typed-wrapper .prefix { color: var(--text-muted); }
-    .typed-wrapper .typed-text { color: var(--secondary); }
-    .typed-wrapper .cursor { display: inline-block; width: 12px; height: 1.2em; background: var(--secondary); margin-left: 4px; vertical-align: text-bottom; animation: blink 0.8s step-end infinite; }
-    .hero-desc { font-size: 1.1rem; color: var(--text-secondary); max-width: 580px; margin: 0 auto 40px; line-height: 1.6; }
-    .hero-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 40px; }
-    .btn {
-      display: inline-flex; align-items: center; gap: 10px;
-      padding: 14px 28px; font-family: 'Press Start 2P', monospace; font-size: 0.55rem;
-      cursor: pointer; border: 3px solid var(--primary);
-      background: var(--bg-card-solid); color: var(--text-primary);
-      box-shadow: var(--shadow-pixel); text-transform: uppercase;
-    }
-    .btn:hover { transform: translate(-2px, -2px); box-shadow: var(--shadow-pixel-hover); background: rgba(168,85,247,0.12); color: var(--text-primary); }
-    .btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0px 0px rgba(0,0,0,0.6); }
-    .btn-primary { border-color: var(--primary); background: rgba(168,85,247,0.15); }
-    .btn-download { border-color: var(--secondary); background: rgba(34,211,238,0.1); font-size: 0.65rem; padding: 16px 34px; }
-    .btn-download:hover { background: rgba(34,211,238,0.2); }
-
-    .hero-social { display: flex; justify-content: center; gap: 8px; }
-    .hero-social a {
-      width: 48px; height: 48px;
-      display: flex; align-items: center; justify-content: center;
-      border: 3px solid var(--border-color); color: var(--text-muted);
-      font-size: 1.2rem; box-shadow: var(--shadow-pixel);
-    }
-    .hero-social a:hover { border-color: var(--primary); color: var(--primary-light) !important; transform: translate(-2px, -2px); box-shadow: var(--shadow-pixel-hover); }
-    .scroll-hint {
-      position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%);
-      display: flex; flex-direction: column; align-items: center; gap: 8px;
-      color: var(--text-muted); font-family: 'Press Start 2P', monospace; font-size: 0.4rem;
-      animation: floatDown 2s step-end infinite;
-    }
-    .scroll-hint .arrow { font-size: 1.2rem; line-height: 1; }
-    @keyframes floatDown { 0%,100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(10px); } }
-
-    /* ===== Section Common ===== */
-    section { padding: 100px 0; position: relative; }
-    .section-header { text-align: center; margin-bottom: 64px; }
-    .section-tag {
-      display: inline-block; font-family: 'Press Start 2P', monospace; font-size: 0.45rem;
-      color: var(--primary-light); padding: 4px 16px; border: 2px solid var(--primary);
-      margin-bottom: 20px; letter-spacing: 2px; text-transform: uppercase;
-    }
-    .section-header h2 { font-size: clamp(1.3rem, 3vw, 2rem); line-height: 1.3; }
-    .section-header .subtitle { font-family: 'VT323', monospace; color: var(--text-secondary); font-size: 1.2rem; margin-top: 12px; max-width: 500px; margin-left: auto; margin-right: auto; }
-
-    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.5s ease, transform 0.5s ease; }
-    .reveal.visible { opacity: 1; transform: translateY(0); }
-    .reveal-delay-1 { transition-delay: 0.1s; }
-    .reveal-delay-2 { transition-delay: 0.2s; }
-    .reveal-delay-3 { transition-delay: 0.3s; }
-    .reveal-delay-4 { transition-delay: 0.4s; }
-    .reveal-delay-5 { transition-delay: 0.5s; }
-
-    /* ===== About ===== */
-    .about-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 48px; align-items: center; }
-    .about-avatar { width: 100%; max-width: 340px; aspect-ratio: 1; border: 4px solid var(--primary); box-shadow: var(--shadow-pixel); background: var(--bg-card-solid); display: flex; align-items: center; justify-content: center; font-size: 5rem; color: var(--primary-light); overflow: hidden; }
-    .about-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; image-rendering: auto; }
-    .about-content h3 { font-size: clamp(0.8rem, 1.8vw, 1rem); margin-bottom: 20px; line-height: 1.4; }
-    .about-content h3 .highlight { color: var(--secondary); }
-    .about-content p { color: var(--text-secondary); margin-bottom: 14px; font-size: 1.05rem; }
-    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 24px; }
-    .info-item { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 2px solid var(--border-color); background: rgba(168,85,247,0.04); }
-    .info-item:hover { border-color: var(--primary); }
-    .info-item i { color: var(--primary-light); width: 18px; text-align: center; }
-    .info-item .info-label { font-size: 0.5rem; font-family: 'Press Start 2P', monospace; color: var(--text-muted); margin-bottom: 2px; }
-    .info-item .info-value { font-weight: 600; font-size: 1rem; }
-
-    /* ===== Stats ===== */
-    .stats-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 56px; }
-    .stat-card { border: 3px solid var(--border-color); box-shadow: var(--shadow-pixel); padding: 28px 16px; text-align: center; background: var(--bg-card); }
-    .stat-card:hover { border-color: var(--primary); transform: translate(-2px, -2px); box-shadow: var(--shadow-pixel-hover); }
-    .stat-icon { font-size: 1.5rem; color: var(--primary-light); margin-bottom: 12px; }
-    .stat-number { font-family: 'Press Start 2P', monospace; font-size: 1.6rem; color: var(--text-primary); line-height: 1; }
-    .stat-label { font-family: 'Press Start 2P', monospace; font-size: 0.45rem; color: var(--text-muted); margin-top: 8px; }
-
-    /* ===== Resume ===== */
-    .resume-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
-    .resume-col h3 { font-size: clamp(0.6rem, 1.4vw, 0.75rem); margin-bottom: 28px; display: flex; align-items: center; gap: 12px; color: var(--primary-light); }
-    .resume-col h3 .icon-circle { width: 36px; height: 36px; border: 2px solid var(--primary); display: flex; align-items: center; justify-content: center; color: var(--primary-light); font-size: 0.85rem; background: rgba(168,85,247,0.06); }
-    .timeline { position: relative; padding-left: 28px; }
-    .timeline::before { content: ''; position: absolute; left: 6px; top: 8px; bottom: 8px; width: 3px; background: var(--primary); }
-    .timeline-item { position: relative; margin-bottom: 24px; }
-    .timeline-item::before { content: ''; position: absolute; left: -23px; top: 12px; width: 14px; height: 14px; background: var(--bg-deep); border: 3px solid var(--primary); z-index: 1; }
-    .timeline-item:hover::before { background: var(--primary); }
-    .timeline-card { border: 3px solid var(--border-color); box-shadow: var(--shadow-pixel); padding: 20px; background: var(--bg-card); }
-    .timeline-card:hover { border-color: var(--primary); transform: translate(-2px, -2px); box-shadow: var(--shadow-pixel-hover); }
-    .timeline-date { display: inline-block; padding: 4px 12px; border: 2px solid var(--primary-dark); background: rgba(168,85,247,0.08); color: var(--primary-light); font-family: 'Press Start 2P', monospace; font-size: 0.4rem; margin-bottom: 10px; }
-    .timeline-card h4 { font-size: clamp(0.55rem, 1.2vw, 0.7rem); margin-bottom: 4px; color: var(--text-primary); }
-    .timeline-card .company { color: var(--secondary); font-size: 0.95rem; margin-bottom: 10px; font-weight: 600; }
-    .timeline-card ul { list-style: none; padding: 0; }
-    .timeline-card ul li { position: relative; padding-left: 20px; margin-bottom: 6px; color: var(--text-secondary); font-size: 1rem; }
-    .timeline-card ul li::before { content: '>'; position: absolute; left: 0; color: var(--primary-light); font-family: 'Press Start 2P', monospace; font-size: 0.5rem; }
-
-    /* ===== Skills ===== */
-    .skills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 40px; }
-    .skill-group { border: 3px solid var(--border-color); box-shadow: var(--shadow-pixel); padding: 24px; background: var(--bg-card); }
-    .skill-group:hover { border-color: var(--primary); }
-    .skill-group h4 { font-size: 0.5rem; color: var(--secondary); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; text-transform: uppercase; }
-    .skill-group h4 i { font-size: 0.7rem; }
-    .skill-tags { display: flex; flex-wrap: wrap; gap: 6px; }
-    .skill-pill { padding: 4px 12px; border: 2px solid var(--border-color); font-family: 'VT323', monospace; font-size: 1rem; color: var(--text-secondary); background: rgba(168,85,247,0.04); }
-    .skill-pill:hover { border-color: var(--primary); color: var(--text-primary); background: rgba(168,85,247,0.12); }
-
-    /* ===== Projects ===== */
-    .projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
-    .project-card { border: 3px solid var(--border-color); box-shadow: var(--shadow-pixel); padding: 28px; background: var(--bg-card); height: 100%; display: flex; flex-direction: column; }
-    .project-card:hover { border-color: var(--primary); transform: translate(-3px, -3px); box-shadow: var(--shadow-pixel-hover); }
-    .project-tags { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
-    .project-tags span { padding: 3px 10px; border: 2px solid var(--border-color); font-family: 'Press Start 2P', monospace; font-size: 0.4rem; }
-    .project-tags span.tag-primary { border-color: var(--primary); color: var(--primary-light); }
-    .project-tags span.tag-secondary { border-color: var(--secondary); color: var(--secondary); }
-    .project-tags span.tag-accent { border-color: var(--accent); color: var(--accent); }
-    .project-card h3 { font-size: clamp(0.5rem, 1.2vw, 0.65rem); margin-bottom: 6px; line-height: 1.4; }
-    .project-role { font-size: 0.95rem; color: var(--secondary); font-weight: 600; margin-bottom: 12px; }
-    .project-card p { color: var(--text-secondary); font-size: 1rem; flex: 1; line-height: 1.5; }
-    .project-tech { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0; }
-    .project-tech span { padding: 3px 10px; border: 2px solid rgba(34,211,238,0.2); font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--secondary); }
-    .project-links { display: flex; gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 2px solid var(--border-color); }
-    .project-links a, .modal-trigger-pixel { display: flex; align-items: center; gap: 6px; font-family: 'Press Start 2P', monospace; font-size: 0.5rem; color: var(--text-muted); border: none; background: none; cursor: pointer; padding: 6px 10px; }
-    .project-links a:hover, .modal-trigger-pixel:hover { color: var(--primary-light) !important; }
-    .modal-trigger-pixel { margin-left: auto; }
-
-    /* ===== Modal ===== */
-    .modal-overlay { position: fixed; inset: 0; z-index: 10000; background: rgba(10,0,26,0.92); display: flex; align-items: center; justify-content: center; padding: 24px; opacity: 0; visibility: hidden; transition: opacity 0.2s step-end, visibility 0.2s step-end; }
-    .modal-overlay.open { opacity: 1; visibility: visible; }
-    .modal-content { border: 4px solid var(--primary); box-shadow: 8px 8px 0px 0px rgba(0,0,0,0.7); background: var(--bg-card-solid); max-width: 960px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 40px; position: relative; }
-    body.light-mode .modal-content { box-shadow: 8px 8px 0px 0px rgba(80,20,120,0.2); }
-    .modal-overlay.open .modal-content { transform: translateY(0) scale(1); }
-    .modal-close { position: absolute; top: 16px; right: 16px; width: 40px; height: 40px; border: 2px solid var(--border-color); background: var(--bg-card-solid); color: var(--text-muted); font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; font-family: 'Press Start 2P', monospace; z-index: 5; }
-    .modal-close:hover { border-color: var(--accent); color: var(--accent); }
-    .modal-content h3 { font-size: clamp(0.55rem, 1.8vw, 0.75rem); margin-bottom: 6px; padding-right: 40px; }
-    .modal-content .modal-role { color: var(--secondary); font-weight: 600; font-size: 0.95rem; margin-bottom: 20px; }
-    .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
-    .modal-visual { order: 2; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
-    .modal-desc { order: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; max-height: 60vh; }
-    .modal-content .modal-body { color: var(--text-secondary); font-size: 1rem; line-height: 1.6; }
-    .modal-content .modal-body ul { padding-left: 24px; margin: 12px 0; }
-    .modal-content .modal-body ul li { margin-bottom: 6px; }
-    .modal-content .modal-body ul li::marker { color: var(--primary-light); content: '> '; }
-
-    /* CV Modal */
-    .modal-content--cv { max-width: 800px; }
-    .cv-header { text-align: center; margin-bottom: 28px; padding-bottom: 20px; border-bottom: 3px solid var(--primary); }
-    .cv-header h2 { font-family: 'Press Start 2P', monospace; font-size: clamp(0.5rem, 1.5vw, 0.7rem); color: var(--primary-light); margin-bottom: 4px; }
-    .cv-header .cv-role { font-size: 1rem; color: var(--secondary); margin-bottom: 8px; }
-    .cv-header .cv-contact { font-size: 0.9rem; color: var(--text-muted); }
-    .cv-section { margin-bottom: 24px; }
-    .cv-section h3 { font-family: 'Press Start 2P', monospace; font-size: 0.5rem; color: var(--secondary); margin-bottom: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border-color); }
-    .cv-entry { margin-bottom: 14px; }
-    .cv-entry-header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 4px; }
-    .cv-entry-title { font-weight: 700; color: var(--text-primary); font-size: 0.95rem; }
-    .cv-entry-date { font-family: 'Press Start 2P', monospace; font-size: 0.35rem; color: var(--text-muted); white-space: nowrap; }
-    .cv-entry ul { padding-left: 20px; margin: 4px 0 0 0; }
-    .cv-entry ul li { font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 2px; }
-    .cv-entry ul li::marker { color: var(--primary-light); content: '> '; }
-    .cv-skills { display: flex; flex-direction: column; gap: 8px; }
-    .cv-skill-group { font-size: 0.9rem; color: var(--text-secondary); }
-    .cv-skill-cat { font-weight: 700; color: var(--text-primary); }
-    .cv-note { font-size: 0.9rem; color: var(--text-secondary); }
-    .cv-download { text-align: center; margin-top: 28px; padding-top: 20px; border-top: 3px solid var(--primary); }
-
-    /* Carousel */
-    .carousel { position: relative; display: flex; flex-direction: column; gap: 10px; }
-    .carousel-track { position: relative; overflow: hidden; min-height: 180px; border: 3px solid var(--border-color); box-shadow: var(--shadow-pixel); background: var(--bg-card); }
-    .carousel-slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 0.35s step-start, visibility 0.35s step-start; padding: 8px; }
-    .carousel-slide.active { position: relative; opacity: 1; visibility: visible; transition: opacity 0.35s step-end, visibility 0.35s step-end; }
-    .carousel-btn {
-      position: absolute; top: 50%; transform: translateY(-50%); z-index: 3;
-      width: 36px; height: 36px; border: 3px solid var(--border-color);
-      background: var(--bg-card-solid); color: var(--text-muted);
-      cursor: pointer; display: flex; align-items: center; justify-content: center;
-      font-family: 'Press Start 2P', monospace; font-size: 0.6rem;
-      box-shadow: var(--shadow-pixel);
-    }
-    .carousel-btn:hover { border-color: var(--primary); color: var(--primary-light); }
-    .carousel-prev { left: 4px; }
-    .carousel-next { right: 4px; }
-    .carousel-dots { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; padding-top: 4px; }
-    .carousel-dot { width: 12px; height: 12px; border: 3px solid var(--border-color); cursor: pointer; background: transparent; }
-    .carousel-dot.active { background: var(--primary); border-color: var(--primary); }
-    .carousel-dot:hover { border-color: var(--primary); }
-
-    .modal-img-placeholder {
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 10px; padding: 20px; border: none;
-      font-family: 'Press Start 2P', monospace; font-size: 0.4rem; color: var(--text-muted);
-      aspect-ratio: 16 / 10; text-align: center; cursor: pointer;
-      background: transparent;
-    }
-    .modal-img-placeholder i { font-size: 1.8rem; color: var(--primary-light); }
-    .modal-img-placeholder .pl-label { text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
-    .modal-img-placeholder:hover i { color: var(--primary); }
-
-    .modal-img-real {
-      width: 100%; height: 100%;
-      object-fit: contain; display: block;
-      cursor: pointer; image-rendering: auto;
-      border: none;
-    }
-
-    .modal-tech-list { display: flex; flex-wrap: wrap; gap: 6px; }
-    .modal-tech-list span { padding: 4px 12px; border: 2px solid var(--border-color); font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--primary-light); background: rgba(168,85,247,0.04); }
-    .modal-links { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 16px; border-top: 2px solid var(--border-color); }
-    .modal-links a { display: inline-flex; align-items: center; gap: 6px; padding: 10px 18px; border: 3px solid var(--border-color); box-shadow: var(--shadow-pixel); font-family: 'Press Start 2P', monospace; font-size: 0.55rem; color: var(--text-primary); }
-    .modal-links a:hover { border-color: var(--primary) !important; transform: translate(-2px, -2px); box-shadow: var(--shadow-pixel-hover) !important; color: var(--text-primary) !important; }
-
-    /* Image Viewer */
-    .image-viewer {
-      position: fixed; inset: 0; z-index: 10001;
-      background: rgba(3,0,16,0.95); backdrop-filter: blur(8px);
-      display: flex; align-items: center; justify-content: center;
-      padding: 40px; opacity: 0; visibility: hidden;
-      transition: opacity 0.2s step-end, visibility 0.2s step-end;
-    }
-    body.light-mode .image-viewer { background: rgba(248,247,255,0.95); }
-    .image-viewer.open { opacity: 1; visibility: visible; }
-    .image-viewer-close {
-      position: absolute; top: 24px; right: 24px; width: 44px; height: 44px;
-      border: 3px solid var(--border-color); background: var(--bg-card-solid);
-      color: var(--text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center;
-      font-family: 'Press Start 2P', monospace; font-size: 0.7rem;
-      box-shadow: var(--shadow-pixel); z-index: 3;
-    }
-    .image-viewer-close:hover { border-color: var(--accent); color: var(--accent); }
-    .image-viewer-content {
-      max-width: 80vw; max-height: 80vh;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .image-viewer-content img {
-      max-width: 100%; max-height: 80vh;
-      object-fit: contain; display: block;
-      border: 3px solid var(--border-color);
-      box-shadow: var(--shadow-pixel);
-      background: var(--bg-card);
-    }
-    .viewer-placeholder {
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 16px; padding: 48px; border: 3px solid var(--border-color);
-      box-shadow: var(--shadow-pixel); background: var(--bg-card);
-      text-align: center;
-    }
-    .viewer-placeholder i { font-size: 3.5rem; color: var(--primary-light); }
-    .viewer-placeholder .pl-label { font-family: 'Press Start 2P', monospace; font-size: 0.5rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; }
-    .viewer-hint { text-align: center; margin-top: 16px; font-family: 'Press Start 2P', monospace; font-size: 0.4rem; color: var(--text-muted); opacity: 0.4; }
-
-    /* ===== Certs ===== */
-    .certs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-    .cert-card { border: 3px solid var(--border-color); box-shadow: var(--shadow-pixel); padding: 24px; display: flex; align-items: center; gap: 16px; background: var(--bg-card); }
-    .cert-card:hover { border-color: var(--primary); transform: translate(-2px, -2px); box-shadow: var(--shadow-pixel-hover); }
-    .cert-icon { width: 52px; height: 52px; border: 3px solid var(--border-color); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; color: var(--primary-light); flex-shrink: 0; }
-    .cert-card:hover .cert-icon { border-color: var(--primary); }
-    .cert-info h5 { font-size: clamp(0.45rem, 1vw, 0.55rem); margin-bottom: 4px; }
-    .cert-info .cert-org { color: var(--secondary); font-size: 0.95rem; font-weight: 600; }
-    .cert-info .cert-score { color: var(--text-muted); font-size: 0.9rem; margin-top: 4px; }
-    .cert-info .cert-link { margin-top: 8px; }
-    .cert-info .cert-link a { font-family: 'Press Start 2P', monospace; font-size: 0.55rem; color: var(--text-muted); display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border: 2px solid var(--border-color); }
-    .cert-info .cert-link a:hover { color: var(--primary-light) !important; }
-
-    /* ===== Contact ===== */
-    .contact-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: 40px; align-items: start; }
-    .contact-channels { display: flex; flex-direction: column; gap: 12px; }
-    .contact-ch { display: flex; align-items: center; gap: 14px; padding: 16px; border: 3px solid var(--border-color); box-shadow: var(--shadow-pixel); background: var(--bg-card); }
-    .contact-ch:hover { border-color: var(--primary); transform: translate(-2px, -2px); box-shadow: var(--shadow-pixel-hover); }
-    .contact-ch .ch-icon { width: 44px; height: 44px; border: 2px solid var(--border-color); display: flex; align-items: center; justify-content: center; font-size: 1rem; color: var(--primary-light); flex-shrink: 0; }
-    .contact-ch .ch-label { font-family: 'Press Start 2P', monospace; font-size: 0.4rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 2px; }
-    .contact-ch .ch-value { font-weight: 600; font-size: 1rem; }
-    .contact-ch .ch-value a { color: var(--text-primary); }
-    .contact-ch .ch-value a:hover { color: var(--primary-light) !important; }
-    .contact-form-wrap { border: 3px solid var(--border-color); box-shadow: var(--shadow-pixel); padding: 32px; background: var(--bg-card); }
-    .form-group { margin-bottom: 18px; }
-    .form-group label { display: block; font-family: 'Press Start 2P', monospace; font-size: 0.45rem; color: var(--text-secondary); margin-bottom: 8px; }
-    .form-control { width: 100%; padding: 14px 16px; border: 3px solid var(--border-color); background: rgba(0,0,0,0.3); color: var(--text-primary); font-family: 'VT323', monospace; font-size: 1.1rem; outline: none; }
-    body.light-mode .form-control { background: rgba(255,255,255,0.8); }
-    .form-control:focus { border-color: var(--primary); }
-    .form-control::placeholder { color: var(--text-muted); }
-    textarea.form-control { resize: vertical; min-height: 120px; }
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    .btn-submit { width: 100%; padding: 16px; border: 3px solid var(--primary); background: rgba(168,85,247,0.12); color: var(--text-primary); font-family: 'Press Start 2P', monospace; font-size: 0.55rem; cursor: pointer; box-shadow: var(--shadow-pixel); }
-    .btn-submit:hover { transform: translate(-2px, -2px); box-shadow: var(--shadow-pixel-hover); background: rgba(168,85,247,0.2); }
-    .btn-submit:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0px 0px rgba(0,0,0,0.6); }
-
-    footer { padding: 32px 0; border-top: 3px solid var(--border-color); text-align: center; }
-    footer p { color: var(--text-muted); font-size: 0.9rem; }
-    footer .heart { color: var(--accent); }
-
-    .back-to-top { position: fixed; bottom: 24px; right: 24px; width: 48px; height: 48px; border: 3px solid var(--border-color); box-shadow: var(--shadow-pixel); background: var(--bg-card-solid); color: var(--text-muted); display: flex; align-items: center; justify-content: center; font-size: 1rem; opacity: 0; visibility: hidden; transition: opacity 0.2s step-end, visibility 0.2s step-end; z-index: 999; cursor: pointer; }
-    .back-to-top.show { opacity: 1; visibility: visible; }
-    .back-to-top:hover { border-color: var(--primary); color: var(--primary-light) !important; transform: translate(-2px, -2px); box-shadow: var(--shadow-pixel-hover); }
-
-    /* ===== Pixel Scroll Progress ===== */
-    #scrollPixels { position: fixed; right: 6px; top: 50%; transform: translateY(-50%); z-index: 9997; display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
-    .scroll-pixel { width: 16px; height: 16px; border: 3px solid var(--border-color); background: transparent; transition: background 0.1s step-end, border-color 0.1s step-end; }
-    .scroll-pixel.lit { background: var(--primary-light); border-color: var(--primary); }
-
-    @media (max-width: 991px) {
-      .about-grid { grid-template-columns: 1fr; gap: 32px; }
-      .about-avatar { margin: 0 auto; }
-      .resume-grid { grid-template-columns: 1fr; gap: 32px; }
-      .contact-grid { grid-template-columns: 1fr; gap: 24px; }
-      .stats-bar { grid-template-columns: repeat(2, 1fr); }
-      section { padding: 60px 0; }
-    }
-    @media (max-width: 767px) {
-      .nav-links { display: none; }
-      .nav-toggle { display: block; }
-      .nav-links.open { display: flex; flex-direction: column; position: absolute; top: 100%; left: 0; right: 0; background: var(--bg-dark); border-bottom: 3px solid var(--primary); padding: 12px; gap: 4px; box-shadow: var(--shadow-pixel); }
-      .theme-toggle { margin: 8px 0 0 0; }
-      .hero h1 { font-size: 1.4rem; }
-      .hero-actions { flex-direction: column; align-items: center; }
-      .info-grid { grid-template-columns: 1fr; }
-      .form-row { grid-template-columns: 1fr; }
-      .projects-grid { grid-template-columns: 1fr; }
-      .modal-content { padding: 24px; }
-      .modal-links { flex-direction: column; }
-      .modal-grid { grid-template-columns: 1fr; }
-    }
-  </style>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
 
-<!-- Preloader -->
-<div id="preloader">
-  <div class="loader-bar"><div class="loader-bar-fill"></div></div>
-  <div class="loader-text-pixel">LOADING...</div>
-</div>
+  <!-- Sticky Navigation -->
+  <header class="navbar" id="mainNav">
+    <div class="container navbar-inner">
+      <a class="navbar-brand" href="#home">[Ebisu]<span class="brand-dot" aria-hidden="true"></span></a>
 
-<!-- Navigation -->
-<nav class="navbar" id="mainNav">
-  <div class="container">
-    <a class="navbar-brand" href="#home">[Ebisu]<span class="brand-dot"></span></a>
-    <ul class="nav-links" id="navLinks">
-      <li><a href="#home" class="active">HOME</a></li>
-      <li><a href="#about">ABOUT</a></li>
-      <li><a href="#resume">RESUME</a></li>
-      <li><a href="#projects">PROJECTS</a></li>
-      <li><a href="#certs">CERTS</a></li>
-      <li><a href="#contact">CONTACT</a></li>
-      <li><button class="theme-toggle" id="themeToggle" aria-label="Toggle theme"><i class="fas fa-moon"></i></button></li>
-    </ul>
-    <button class="nav-toggle" id="navToggle">MENU</button>
-  </div>
-</nav>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#home" class="active">Home</a></li>
+        <li><a href="#about">About Me</a></li>
+        <li><a href="#resume">Resume</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#certs">Certs</a></li>
+        <li><a href="#contact">Contact</a></li>
+        <li class="nav-mobile-cv"><a href="#" data-open-cv style="color: var(--accent-text);">[ View CV ]</a></li>
+      </ul>
 
-<!-- ===== Hero ===== -->
-<section class="hero" id="home">
-  <div class="hero-content">
-    <div class="status-badge"><span class="dot"></span> OPEN FOR WORK</div>
-    <h1>HI, I'M<br><span class="pixel-glow">NGUYEN TRONG MINH</span></h1>
-    <div class="typed-wrapper"><span class="prefix">&gt;&nbsp;</span><span class="typed-text" id="typedText"></span><span class="cursor"></span></div>
-    <p class="hero-desc">Exploring AI through projects and internships — from RAG pipelines to on-device speech translation. Practical, iterative, always learning.</p>
-    <div class="hero-actions">
-      <a href="#projects" class="btn btn-primary">[ PROJECTS ]</a>
-      <a href="#contact" class="btn btn-outline">[ CONTACT ]</a>
-      <button class="btn btn-download" id="cvBtn">[ VIEW CV ]</button>
+      <div class="nav-actions">
+        <button class="btn-nav-cv" data-open-cv>[ VIEW CV ]</button>
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme"><i class="fas fa-sun"></i></button>
+        <button class="nav-toggle" id="navToggle" aria-expanded="false">MENU</button>
+      </div>
     </div>
-    <div class="hero-social">
-      <a href="https://github.com/EntityEbisu" target="_blank" title="GitHub"><i class="fab fa-github"></i></a>
-      <a href="https://www.linkedin.com/in/ntminh1101" target="_blank" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-      <a href="mailto:tminh193.bil@gmail.com" title="Email"><i class="fas fa-envelope"></i></a>
+    <div class="scroll-progress-bar" aria-hidden="true">
+      <div class="scroll-progress-fill" id="scrollProgressFill"></div>
     </div>
-  </div>
-  <div class="scroll-hint"><span class="arrow">&#9660;</span><span>SCROLL</span></div>
-</section>
+  </header>
 
-<!-- ===== About ===== -->
-<section class="about" id="about">
-  <div class="container">
-    <div class="section-header reveal"><div class="section-tag">ABOUT</div><h2>WHO I AM</h2><p class="subtitle">Building practical AI solutions, one project at a time.</p></div>
-    <div class="about-grid">
-      <div class="about-avatar reveal" style="margin:0 auto;"><img src="profile_pictures/profile.jpg" alt="Nguyen Trong Minh" /></div>
-      <div class="about-content reveal reveal-delay-1">
-        <h3>AI ENGINEER</h3>
-        <p>I'm Nguyễn Trọng Minh — an AI engineer exploring the AI landscape one project at a time. My journey so far spans conversational AI systems, OCR inference pipelines, and real-time speech translation — built through hackathons, internships, and hands-on projects that taught me how to make things work in practice.</p>
-        <p>Each role has been a new level: testing and evaluating AI systems at TPBank, benchmarking vision models at FPT Software, and now building my backend engineering foundation at FlyRank AI.</p>
-        <div class="info-grid">
-          <div class="info-item"><i class="fas fa-calendar"></i><div><div class="info-label">BIRTH</div><div class="info-value">19 March 2003</div></div></div>
-          <div class="info-item"><i class="fas fa-map-marker-alt"></i><div><div class="info-label">LOCATION</div><div class="info-value">Hanoi, VN</div></div></div>
-          <div class="info-item"><i class="fas fa-graduation-cap"></i><div><div class="info-label">DEGREE</div><div class="info-value">B.S. AI (2027)</div></div></div>
-          <div class="info-item"><i class="fas fa-globe"></i><div><div class="info-label">LANGS</div><div class="info-value">VI / EN (C1)</div></div></div>
+  <main class="container">
+    <!-- ===== HERO (Scoped CRT System-Spec Terminal) ===== -->
+    <section class="hero" id="home">
+      <div class="hero-grid hero-grid--terminal">
+        <div>
+          <div class="status-badge"><span class="dot"></span> OPEN FOR 2027 AI ROLES</div>
+          <h1>
+            <span class="hero-greeting">HI, I'M</span>
+            <span class="hero-name">NGUYEN TRONG MINH</span>
+          </h1>
+          <p class="hero-desc">
+            Exploring AI through projects and internships — from conversational AI systems and document OCR pipelines to content moderation and real-time speech translation. Practical, iterative, always learning.
+          </p>
+          <div class="hero-actions">
+            <a href="#projects" class="btn btn-primary">[ PROJECTS ]</a>
+            <a href="#contact" class="btn btn-secondary">[ CONTACT ]</a>
+            <button class="btn btn-cyber" data-open-cv>[ VIEW CV ]</button>
+          </div>
+          <div class="hero-social">
+            <a href="https://github.com/EntityEbisu" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><i class="fab fa-github"></i></a>
+            <a href="https://www.linkedin.com/in/ntminh1101" target="_blank" rel="noopener" title="LinkedIn" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+            <a href="mailto:tminh193.bil@gmail.com" title="Email" aria-label="Email"><i class="fas fa-envelope"></i></a>
+          </div>
+        </div>
+
+        <!-- Hero Right: Scoped CRT System-Spec Terminal -->
+        <div class="window-frame">
+          <div class="window-titlebar">
+            <span>ebisu@ai-core:~ // sys_spec.sh</span>
+            <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          </div>
+          <div class="crt-screen pattern-grid">
+            <div class="terminal-body">
+              <div class="term-line">
+                <span class="term-prompt">ebisu@ai-core:~$</span>
+                <span class="term-cmd"> ./whoami --roles</span>
+              </div>
+              <div class="typed-wrapper" style="margin-bottom: 14px;">
+                <span class="prefix">&gt;&nbsp;</span><span id="typedText"></span><span class="cursor" aria-hidden="true"></span>
+              </div>
+
+              <div class="term-kv">
+                <span class="term-key">CURRENT_ROLE</span>
+                <span class="term-val term-val--amber">AI Engineer Intern @ Vinsmart Future (VSF)</span>
+              </div>
+              <div class="term-kv">
+                <span class="term-key">PROGRAM</span>
+                <span class="term-val">AI in Action K4 · VinGroup &amp; VinUniversity</span>
+              </div>
+              <div class="term-kv">
+                <span class="term-key">PREV_ROLES</span>
+                <span class="term-val">GenAI @ TPBank · AI Intern @ FPT Software</span>
+              </div>
+              <div class="term-kv">
+                <span class="term-key">CORE_STACK</span>
+                <span class="term-val term-val--accent">Python · FastAPI · LangGraph · PyTorch · Docker</span>
+              </div>
+              <div class="term-kv">
+                <span class="term-key">DOMAIN_FOCUS</span>
+                <span class="term-val term-val--cyber">Content Moderation · Clinical RAG · VLM OCR</span>
+              </div>
+              <div class="term-kv">
+                <span class="term-key">EDUCATION</span>
+                <span class="term-val">FPT Univ. B.S. AI (Jul 2027) · VinUni (08/2026–12/2026)</span>
+              </div>
+
+              <div class="term-footer">
+                <span>STATUS: <strong style="color: var(--amber);">GRADUATING_JUL_2027</strong></span>
+                <div style="display: flex; gap: 8px;">
+                  <a class="term-mini-link" href="#projects">cd /projects</a>
+                  <a class="term-mini-link" href="#" data-open-cv>cat cv.txt</a>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
-    <div class="stats-bar">
-      <div class="stat-card reveal"><div class="stat-icon"><i class="fas fa-briefcase"></i></div><div class="stat-number"><span class="counter" data-target="1">0</span>+</div><div class="stat-label">YEAR EXP</div></div>
-      <div class="stat-card reveal reveal-delay-1"><div class="stat-icon"><i class="fas fa-code-branch"></i></div><div class="stat-number"><span class="counter" data-target="10">0</span>+</div><div class="stat-label">PROJECTS</div></div>
-      <div class="stat-card reveal reveal-delay-2"><div class="stat-icon"><i class="fab fa-github"></i></div><div class="stat-number"><span class="counter" data-target="5">0</span></div><div class="stat-label">REPOS</div></div>
-      <div class="stat-card reveal reveal-delay-3"><div class="stat-icon"><i class="fas fa-certificate"></i></div><div class="stat-number"><span class="counter" data-target="12">0</span>+</div><div class="stat-label">CERTS</div></div>
-    </div>
-  </div>
-</section>
+    </section>
 
-<!-- ===== Resume ===== -->
-<section class="resume" id="resume">
-  <div class="container">
-    <div class="section-header reveal"><div class="section-tag">RESUME</div><h2>EXPERIENCE &amp; EDUCATION</h2><p class="subtitle">My professional journey.</p></div>
-    <div class="resume-grid">
-      <div>
-        <div class="resume-col reveal"><h3><span class="icon-circle"><i class="fas fa-graduation-cap"></i></span> EDUCATION</h3><div class="timeline"><div class="timeline-item"><div class="timeline-card"><div class="timeline-date">2021-NOW</div><h4>FPT UNIVERSITY - HANOI</h4><div class="company">B.S. Artificial Intelligence - IT</div><ul><li>Expected graduation: Jan 2027</li><li>30% academic scholarship (~60 Million VND)</li></ul></div></div></div></div>
-        <div class="resume-col reveal reveal-delay-1" style="margin-top:36px;"><h3><span class="icon-circle"><i class="fas fa-tools"></i></span> SKILLS</h3><div class="skills-grid" style="margin-top:0;"><div class="skill-group"><h4><i class="fas fa-code"></i> LANGUAGES</h4><div class="skill-tags"><span class="skill-pill">Python</span><span class="skill-pill">R</span><span class="skill-pill">HTML/CSS</span><span class="skill-pill">SQL</span></div></div><div class="skill-group"><h4><i class="fas fa-brain"></i> AI/ML</h4><div class="skill-tags"><span class="skill-pill">PyTorch</span><span class="skill-pill">TensorFlow</span><span class="skill-pill">LangChain</span><span class="skill-pill">Transformers</span><span class="skill-pill">YOLOv8</span><span class="skill-pill">ChromaDB</span><span class="skill-pill">RAG</span><span class="skill-pill">Prompt Eng</span></div></div><div class="skill-group"><h4><i class="fas fa-layer-group"></i> FRAMEWORKS</h4><div class="skill-tags"><span class="skill-pill">FastAPI</span><span class="skill-pill">Flask</span><span class="skill-pill">Streamlit</span><span class="skill-pill">Docker</span><span class="skill-pill">Git</span><span class="skill-pill">Linux</span><span class="skill-pill">MongoDB</span></div></div></div></div>
+    <!-- ===== ABOUT (Portrait + Bio + Quick Specs + 4 Stat Counters) ===== -->
+    <section id="about" class="reveal">
+      <div class="section-header-bar">
+        <div class="section-title-group">
+          <span class="section-tag">ABOUT ME</span>
+          <h2 class="highlight-block">AI ENGINEER</h2>
+        </div>
+        <span class="section-meta">Practical · Iterative · Always Learning</span>
       </div>
-      <div>
-        <div class="resume-col reveal"><h3><span class="icon-circle"><i class="fas fa-briefcase"></i></span> EXPERIENCE</h3><div class="timeline">
-          <div class="timeline-item"><div class="timeline-card"><div class="timeline-date">06/2026-NOW</div><h4>BACKEND AI ENGINEER INTERN</h4><div class="company">FlyRank AI</div><ul><li>Completing a structured internship with tracks in AI Fluency and Backend AI Engineering</li><li>Building foundational skills in CRUD API development, database integration, and containerization</li><li>Applying AI tools methodically as collaborative engineering partners throughout the development process</li></ul></div></div>
-          <div class="timeline-item"><div class="timeline-card"><div class="timeline-date">05/2026-NOW</div><h4>GENERATIVE AI COLLABORATOR</h4><div class="company">TPBank</div><ul><li>Tested internal AI systems with prompt-based scenarios</li><li>Investigated failure modes and edge cases</li><li>Benchmarked alternative models and workflows</li><li>Delivered recommendations to senior engineers</li></ul></div></div>
-          <div class="timeline-item"><div class="timeline-card"><div class="timeline-date">11/2025-04/2026</div><h4>AI ENGINEER INTERN</h4><div class="company">FPT Software</div><ul><li>AkaOCR project: system testing &amp; anomaly analysis</li><li>Benchmarked VLMs for OCR &amp; document understanding</li><li>Designed weighted evaluation framework</li><li>Proposed deployment approaches</li></ul></div></div>
-          <div class="timeline-item"><div class="timeline-card"><div class="timeline-date">01/2024-12/2024</div><h4>IMAGE DATA PROCESSING COLLABORATOR</h4><div class="company">INFINIQ Vietnam &amp; TEKTRA</div><ul><li>2D/3D object labeling for CV model development</li><li>Refined AI-generated bounding boxes</li><li>Traffic data projects (vehicles, pedestrians)</li></ul></div></div>
-        </div></div>
+
+      <div class="about-grid">
+        <div class="window-frame hero-portrait-card">
+          <div class="window-titlebar">
+            <span>SYS_IMG // NTM_03.DAT</span>
+            <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          </div>
+          <div class="portrait-viewport crt-screen pattern-grid" style="margin-top: 10px;">
+            <img src="profile_pictures/profile.jpg" alt="Nguyen Trong Minh" data-fallback="portraitFallback" />
+            <div id="portraitFallback" class="portrait-fallback" style="display: none;">
+              <svg class="pixel-avatar-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect x="4" y="2" width="8" height="2" fill="currentColor" />
+                <rect x="3" y="4" width="10" height="2" fill="currentColor" />
+                <rect x="4" y="6" width="8" height="4" fill="currentColor" opacity="0.25" />
+                <rect x="5" y="6" width="2" height="2" fill="currentColor" />
+                <rect x="9" y="6" width="2" height="2" fill="currentColor" />
+                <rect x="6" y="9" width="4" height="1" fill="currentColor" />
+                <rect x="3" y="11" width="10" height="4" fill="currentColor" opacity="0.7" />
+                <rect x="7" y="11" width="2" height="4" fill="currentColor" />
+              </svg>
+              <span>[ PROFILE_IMG // HANOI_VN ]</span>
+              <small style="color: var(--text-muted); font-size: 0.72rem;">Hover frame for CRT phosphor state</small>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 16px;">
+          <div class="pixel-card about-bio-card">
+            <p>
+              I'm <strong>Nguyễn Trọng Minh</strong> — an AI engineer exploring the AI landscape one project at a time. My journey spans conversational AI, clinical RAG agents, VLM OCR inference pipelines, real-time speech translation, and bilingual content moderation — built through hackathons, R&amp;D programs, and internships.
+            </p>
+            <p>
+              Each role has been a new level: benchmarking vision models for AkaOCR at <strong>FPT Software</strong>, evaluating internal GenAI systems at <strong>TPBank</strong>, training in <strong>VinGroup &amp; VinUniversity's AI in Action (K4)</strong> talent program, and building semi-automated content moderation &amp; QA tooling at <strong>Vinsmart Future (VSF)</strong>.
+            </p>
+          </div>
+
+          <div class="info-grid" style="margin-top: 0;">
+            <div class="info-item"><i class="fas fa-calendar"></i><div><div class="info-label">Birth</div><div class="info-value">19 March 2003</div></div></div>
+            <div class="info-item"><i class="fas fa-map-marker-alt"></i><div><div class="info-label">Location</div><div class="info-value">Hanoi, VN</div></div></div>
+            <div class="info-item"><i class="fas fa-graduation-cap"></i><div><div class="info-label">Degree</div><div class="info-value">B.S. AI (2027)</div></div></div>
+            <div class="info-item"><i class="fas fa-globe"></i><div><div class="info-label">Langs</div><div class="info-value">VI / EN (C1)</div></div></div>
+          </div>
+        </div>
       </div>
-    </div>
-  </div>
-</section>
 
-<!-- ===== Projects ===== -->
-<section class="projects" id="projects">
-  <div class="container">
-    <div class="section-header reveal"><div class="section-tag">PROJECTS</div><h2>WHAT I'VE BUILT</h2><p class="subtitle">Real systems solving real problems.</p></div>
-    <div class="projects-grid">
-      <div class="project-card reveal"><div class="project-tags"><span class="tag-accent">SPEECH</span><span class="tag-primary">ON-DEVICE</span></div><h3>REAL-TIME BILINGUAL SPEECH TRANSLATION — VAIC 2026</h3><div class="project-role">AI System Tester &amp; Audio Diarization Lead</div><p>Real-time English-Vietnamese speech translation app built at the Vietnam AI Challenge 2026 — fully on-device ASR and translation, multi-speaker diarization, 3-day hackathon.</p><div class="project-tech"><span>React Native</span><span>TypeScript</span><span>sherpa-onnx</span><span>ML Kit</span><span>Expo</span><span>TCP Socket</span></div><div class="project-links"><a href="https://github.com/kdn205/sea-vietnam-vaic" target="_blank"><i class="fab fa-github"></i> CODE</a><button class="modal-trigger-pixel" data-project="0">[+] DETAILS</button></div></div>
-      <div class="project-card reveal reveal-delay-1"><div class="project-tags"><span class="tag-primary">RAG</span><span class="tag-secondary">AGENT</span></div><h3>AGENTIC CONVERSATIONAL AI SYSTEM</h3><div class="project-role">AI Engineer / System Architect</div><p>Modular conversational AI simulating e-commerce support with RAG pipeline (HuggingFace + ChromaDB), multi-turn orchestration, session memory, FastAPI backend.</p><div class="project-tech"><span>Python</span><span>FastAPI</span><span>ChromaDB</span><span>LangChain</span><span>Streamlit</span><span>Docker</span></div><div class="project-links"><a href="https://github.com/EntityEbisu/ai-agent-system" target="_blank"><i class="fab fa-github"></i> CODE</a><a href="https://drive.google.com/file/d/1W2dSLgPNfV5QncPiIsaLtiA7A6l-DTyS/view" target="_blank"><i class="fas fa-video"></i> DEMO</a><button class="modal-trigger-pixel" data-project="1">[+] DETAILS</button></div></div>
-      <div class="project-card reveal reveal-delay-2"><div class="project-tags"><span class="tag-accent">VLM</span><span class="tag-primary">OCR</span></div><h3>VLM-BASED MULTILINGUAL OCR</h3><div class="project-role">AI Engineer</div><p>Benchmarked lightweight VLMs for 5-language OCR (Vietnamese, English, Chinese, Japanese, Korean) under resource constraints. Production inference API (FastAPI + PyTorch), Dockerized PDF-to-text pipeline.</p><div class="project-tech"><span>PyTorch</span><span>FastAPI</span><span>Docker</span><span>Uvicorn</span><span>Pillow</span><span>Linux</span></div><div class="project-links"><a href="https://github.com/EntityEbisu/vlm-ocr-api" target="_blank"><i class="fab fa-github"></i> CODE</a><button class="modal-trigger-pixel" data-project="2">[+] DETAILS</button></div></div>
-    </div>
-  </div>
-</section>
+      <div class="stats-bar">
+        <div class="stat-card"><div class="stat-icon"><i class="fas fa-briefcase"></i></div><div class="stat-number"><span class="counter" data-target="1">0</span>+</div><div class="stat-label">Yr AI Exp</div></div>
+        <div class="stat-card"><div class="stat-icon"><i class="fas fa-code-branch"></i></div><div class="stat-number"><span class="counter" data-target="5" data-pad="2">00</span></div><div class="stat-label">Flagship Projects</div></div>
+        <div class="stat-card"><div class="stat-icon"><i class="fas fa-laptop-code"></i></div><div class="stat-number"><span class="counter" data-target="3" data-pad="2">00</span></div><div class="stat-label">AI Roles</div></div>
+        <div class="stat-card"><div class="stat-icon"><i class="fas fa-certificate"></i></div><div class="stat-number"><span class="counter" data-target="12">0</span>+</div><div class="stat-label">Certs</div></div>
+      </div>
+    </section>
 
-<!-- Modal -->
-<div class="modal-overlay" id="projectModal">
-  <div class="modal-content">
-    <button class="modal-close" id="modalClose">X</button>
-    <div id="modalInner">
+    <!-- ===== RESUME (Education + Skills | Experience) ===== -->
+    <section id="resume" class="reveal">
+      <div class="section-header-bar">
+        <div class="section-title-group">
+          <span class="section-tag">RESUME</span>
+          <h2 class="highlight-block">EXPERIENCE &amp; EDUCATION</h2>
+        </div>
+        <span class="section-meta">1+ Yr AI Exp</span>
+      </div>
+
+      <div class="resume-grid">
+        <div class="resume-left">
+          <div class="panel-card">
+            <div class="panel-card-header">
+              <i class="fas fa-graduation-cap"></i>
+              <h3>Education</h3>
+            </div>
+            <div class="edu-entry">
+              <span class="edu-meta">2021 – NOW</span>
+              <h4 class="edu-school">FPT University — Hanoi</h4>
+              <div class="edu-degree">B.S. Artificial Intelligence - IT</div>
+              <ul class="bullet-list">
+                <li>Expected graduation: July 2027</li>
+                <li>Awarded 30% academic scholarship (~60M VND)</li>
+              </ul>
+            </div>
+            <div class="edu-entry">
+              <span class="edu-meta">08/2026 – 12/2026</span>
+              <h4 class="edu-school">VinUniversity — AI in Action (K4)</h4>
+              <div class="edu-degree">VinGroup's Applied AI Talent Program</div>
+              <ul class="bullet-list">
+                <li>Fully paid applied AI talent program with stipends</li>
+                <li>Applied AI across Software Engineering &amp; Product Development</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-card-header">
+              <i class="fas fa-code"></i>
+              <h3>Languages</h3>
+            </div>
+            <div class="skill-tags">
+              <span class="skill-pill">Python</span>
+              <span class="skill-pill">R</span>
+              <span class="skill-pill">TypeScript</span>
+              <span class="skill-pill">JavaScript</span>
+              <span class="skill-pill">Node.js</span>
+              <span class="skill-pill">HTML5 / CSS</span>
+              <span class="skill-pill">SQL</span>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-card-header">
+              <i class="fas fa-brain"></i>
+              <h3>AI / ML &amp; GenAI</h3>
+            </div>
+            <div class="skill-tags">
+              <span class="skill-pill">PyTorch</span>
+              <span class="skill-pill">TensorFlow</span>
+              <span class="skill-pill">LangChain</span>
+              <span class="skill-pill">LangGraph</span>
+              <span class="skill-pill">LangFuse</span>
+              <span class="skill-pill">Transformers</span>
+              <span class="skill-pill">YOLOv8</span>
+              <span class="skill-pill">ChromaDB</span>
+              <span class="skill-pill">RAG Systems</span>
+              <span class="skill-pill">Prompt Eng</span>
+              <span class="skill-pill">Workflow Orchestration</span>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-card-header">
+              <i class="fas fa-layer-group"></i>
+              <h3>Backend, Data &amp; DevOps</h3>
+            </div>
+            <div class="skill-tags">
+              <span class="skill-pill">FastAPI</span>
+              <span class="skill-pill">Flask</span>
+              <span class="skill-pill">Streamlit</span>
+              <span class="skill-pill">PostgreSQL</span>
+              <span class="skill-pill">MongoDB</span>
+              <span class="skill-pill">SQLite</span>
+              <span class="skill-pill">Docker / Compose</span>
+              <span class="skill-pill">Pytest</span>
+              <span class="skill-pill">Git / CI-CD</span>
+              <span class="skill-pill">Linux/Unix</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-card-header">
+            <i class="fas fa-briefcase"></i>
+            <h3>Working Experience</h3>
+          </div>
+          <div class="timeline">
+            <div class="timeline-item is-current">
+              <div class="timeline-head">
+                <div>
+                  <h4>AI Engineer Intern (R&amp;D)</h4>
+                  <div class="timeline-company">Vinsmart Future (VSF) · AI in Action</div>
+                </div>
+                <span class="timeline-date">10/2026 – PRESENT</span>
+              </div>
+              <div class="timeline-metrics" aria-label="MVP benchmark metrics">
+                <span class="metric-chip">92.5% REJECT PREC</span>
+                <span class="metric-chip">79.8% COVERAGE</span>
+                <span class="metric-chip">7.1% CRIT MISS</span>
+                <span class="metric-chip metric-chip--amber">20K+/DAY T4</span>
+              </div>
+              <ul class="bullet-list">
+                <li>Prototyped a bilingual (VI + EN) <strong>semi-automated content moderation system</strong> for an upcoming community platform.</li>
+                <li>Evaluated candidate LLM/guard models and tuned rule/decision bands for the <strong>MVP model (Nemotron E4B)</strong> on a 2k bilingual benchmark.</li>
+                <li>Collaborated on a <strong>web payload testing automation tool</strong> validating API inputs, edge-case responses, and endpoint reliability.</li>
+                <li>Built <strong>evaluation harnesses</strong>, automated regression tests, and an interactive <strong>result-data analysis dashboard</strong>.</li>
+              </ul>
+              <div class="timeline-tags">
+                <span class="timeline-tag">Content Moderation</span>
+                <span class="timeline-tag">API Payload QA</span>
+                <span class="timeline-tag">Result Dashboard</span>
+              </div>
+            </div>
+
+            <div class="timeline-item">
+              <div class="timeline-head">
+                <div>
+                  <h4>Generative AI Collaborator</h4>
+                  <div class="timeline-company">TPBank</div>
+                </div>
+                <span class="timeline-date">05/2026 – 07/2026</span>
+              </div>
+              <ul class="bullet-list">
+                <li>Designed and executed <strong>prompt-based evaluation scenarios</strong> on internal AI systems for quality, robustness, and consistency.</li>
+                <li>Investigated <strong>failure modes and edge cases</strong> to refine prompt behavior and reliability.</li>
+                <li>Delivered <strong>alternative model &amp; workflow benchmarks</strong> as technical recommendations for senior engineers.</li>
+              </ul>
+              <div class="timeline-tags">
+                <span class="timeline-tag">GenAI Eval</span>
+                <span class="timeline-tag">Prompt Testing</span>
+                <span class="timeline-tag">Benchmarking</span>
+              </div>
+            </div>
+
+            <div class="timeline-item">
+              <div class="timeline-head">
+                <div>
+                  <h4>AI Engineer Intern</h4>
+                  <div class="timeline-company">FPT Software</div>
+                </div>
+                <span class="timeline-date">11/2025 – 04/2026</span>
+              </div>
+              <ul class="bullet-list">
+                <li>Performed <strong>AkaOCR system testing &amp; anomaly analysis</strong> to support OCR recognition quality improvements.</li>
+                <li>Benchmarked <strong>12 Vision-Language Models (VLMs) and multimodal LLMs</strong> across 5-language documents.</li>
+                <li>Designed a <strong>weighted evaluation framework</strong> to guide model selection and deployment approaches.</li>
+              </ul>
+              <div class="timeline-tags">
+                <span class="timeline-tag">AkaOCR</span>
+                <span class="timeline-tag">VLM Benchmarking</span>
+                <span class="timeline-tag">Eval Framework</span>
+              </div>
+            </div>
+
+            <div class="timeline-item">
+              <div class="timeline-head">
+                <div>
+                  <h4>Image Data Processing Collaborator</h4>
+                  <div class="timeline-company">INFINIQ Vietnam &amp; TEKTRA</div>
+                </div>
+                <span class="timeline-date">01/2024 – 12/2024</span>
+              </div>
+              <ul class="bullet-list">
+                <li>Executed <strong>2D/3D object labeling</strong> and bounding-box refinement for traffic computer vision datasets (vehicles, pedestrians).</li>
+              </ul>
+              <div class="timeline-tags">
+                <span class="timeline-tag">2D/3D Labeling</span>
+                <span class="timeline-tag">Traffic CV Data</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PROJECTS (Full-Height Horizontal Split Cards + Modals) ===== -->
+    <section id="projects" class="reveal">
+      <div class="section-header-bar">
+        <div class="section-title-group">
+          <span class="section-tag">PROJECTS</span>
+          <h2 class="highlight-block">WHAT I'VE BUILT</h2>
+        </div>
+        <span class="section-meta">05 Flagship Projects</span>
+      </div>
+
+      <div class="projects-list">
+        <!-- Project 0: VSF Content Moderation -->
+        <article class="project-row">
+          <div class="project-thumb crt-screen pattern-grid" data-project="0">
+            <span class="project-thumb-badge">SYS_01 // MODERATION</span>
+            <div class="project-thumb-fallback">
+              <i class="fas fa-shield-alt"></i>
+              <span class="project-thumb-label">92.5% PREC · 79.8% COVERAGE</span>
+            </div>
+          </div>
+          <div class="project-body">
+            <div class="project-tags">
+              <span class="tag-pill tag-amber">VSF INTERNSHIP</span>
+              <span class="tag-pill tag-sage">AI SAFETY</span>
+              <span class="tag-pill tag-cyber">SEMI-AUTOMATED</span>
+            </div>
+            <h3>Bilingual Semi-Automated Content Moderation — VSF</h3>
+            <div class="project-role">AI Engineer Intern (R&amp;D) · AI in Action</div>
+            <p class="project-desc">Bilingual (VI + EN) semi-automated text moderation system routing borderline cases to human review. MVP model (Nemotron E4B, 2k benchmark): 92.5% reject precision, 79.8% automated coverage, 7.1% critical miss rate, and 20,000+ automated decisions/day projected T4 throughput.</p>
+            <div class="project-tech">
+              <span>Node.js</span><span>JavaScript</span><span>PowerShell</span><span>LLM / Guard Adapters</span><span>Rule Engine v2</span><span>HTML/CSS</span>
+            </div>
+            <div class="project-links">
+              <span class="section-meta" style="font-size: 0.72rem;">INTERNAL R&amp;D PROTOTYPE</span>
+              <button class="project-link-btn project-link-btn--details" data-project="0">[+] DETAILS</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Project 1: Evidelle -->
+        <article class="project-row">
+          <div class="project-thumb crt-screen pattern-grid" data-project="1">
+            <span class="project-thumb-badge">SYS_02 // CLINICAL RAG</span>
+            <div class="project-thumb-fallback">
+              <i class="fas fa-notes-medical"></i>
+              <span class="project-thumb-label">HUMAN-IN-THE-LOOP RAG</span>
+            </div>
+          </div>
+          <div class="project-body">
+            <div class="project-tags">
+              <span class="tag-pill tag-amber">AI IN ACTION</span>
+              <span class="tag-pill tag-sage">LANGGRAPH</span>
+              <span class="tag-pill tag-cyber">HEALTHCARE</span>
+            </div>
+            <h3>Evidelle — VMEC Clinical Summary Agent</h3>
+            <div class="project-role">AI Engineer &amp; System Architect</div>
+            <p class="project-desc">Clinical AI assistant synthesizing fragmented medical records into chronological summaries with verifiable citations, strict human-in-the-loop DRAFT review states, FastAPI + PostgreSQL backend, and 500+ pytest tests via Docker Compose.</p>
+            <div class="project-tech">
+              <span>Python</span><span>FastAPI</span><span>LangChain</span><span>LangGraph</span><span>PostgreSQL</span><span>Next.js</span><span>Docker</span><span>Pytest</span>
+            </div>
+            <div class="project-links">
+              <span class="section-meta" style="font-size: 0.72rem;">AI IN ACTION CAPSTONE</span>
+              <button class="project-link-btn project-link-btn--details" data-project="1">[+] DETAILS</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Project 2: VAIC 2026 -->
+        <article class="project-row">
+          <div class="project-thumb crt-screen pattern-grid" data-project="2">
+            <span class="project-thumb-badge">SYS_03 // ON-DEVICE</span>
+            <img src="profile_pictures/projects/android_translator/app_system_architecture.png" alt="Speech Translation System Architecture" data-fallback="projFallback2" />
+            <div id="projFallback2" class="project-thumb-fallback" style="display: none;">
+              <i class="fas fa-microphone-alt"></i>
+              <span class="project-thumb-label">ASR + DIARIZATION PIPELINE</span>
+            </div>
+          </div>
+          <div class="project-body">
+            <div class="project-tags">
+              <span class="tag-pill tag-amber">SPEECH</span>
+              <span class="tag-pill tag-sage">ON-DEVICE</span>
+              <span class="tag-pill tag-cyber">VAIC 2026</span>
+            </div>
+            <h3>Real-Time Bilingual Speech Translation — VAIC 2026</h3>
+            <div class="project-role">AI System Tester &amp; Audio Diarization Lead · 07/2026</div>
+            <p class="project-desc">Real-time English-Vietnamese speech translation app built at the Vietnam AI Innovation Challenge 2026 — fully on-device ASR and translation, offline speaker diarization (sherpa-onnx + pyannote), and LAN relay pipeline.</p>
+            <div class="project-tech">
+              <span>React Native</span><span>TypeScript</span><span>sherpa-onnx</span><span>ML Kit</span><span>Expo 57</span><span>TCP Socket</span>
+            </div>
+            <div class="project-links">
+              <a class="project-link-btn" href="https://github.com/EntityEbisu/sea-vietnam-vaic" target="_blank" rel="noopener"><i class="fab fa-github"></i> [ CODE ]</a>
+              <a class="project-link-btn" href="https://drive.google.com/drive/folders/11HhkjrO4ydowqf0zzYQsknLcimNAEdfU?usp=drive_link" target="_blank" rel="noopener"><i class="fas fa-video"></i> [ DEMO ]</a>
+              <button class="project-link-btn project-link-btn--details" data-project="2">[+] DETAILS</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Project 3: Agentic Conversational AI -->
+        <article class="project-row">
+          <div class="project-thumb crt-screen pattern-grid" data-project="3">
+            <span class="project-thumb-badge">SYS_04 // RAG + AGENT</span>
+            <div class="project-thumb-fallback">
+              <i class="fas fa-robot"></i>
+              <span class="project-thumb-label">MULTI-TURN ORCHESTRATION</span>
+            </div>
+          </div>
+          <div class="project-body">
+            <div class="project-tags">
+              <span class="tag-pill tag-sage">RAG</span>
+              <span class="tag-pill tag-cyber">AGENT</span>
+            </div>
+            <h3>Agentic Conversational AI System</h3>
+            <div class="project-role">AI Engineer / System Architect · 08/2025</div>
+            <p class="project-desc">Modular conversational AI simulating e-commerce support with RAG pipeline (HuggingFace + ChromaDB), deterministic multi-turn orchestration with session memory, FastAPI modular routing, and Streamlit demo.</p>
+            <div class="project-tech">
+              <span>Python</span><span>FastAPI</span><span>ChromaDB</span><span>HuggingFace</span><span>Streamlit</span><span>SQLite</span><span>Docker</span>
+            </div>
+            <div class="project-links">
+              <a class="project-link-btn" href="https://github.com/EntityEbisu/ai-agent-system" target="_blank" rel="noopener"><i class="fab fa-github"></i> [ CODE ]</a>
+              <a class="project-link-btn" href="https://drive.google.com/file/d/1W2dSLgPNfV5QncPiIsaLtiA7A6l-DTyS/view" target="_blank" rel="noopener"><i class="fas fa-video"></i> [ DEMO ]</a>
+              <button class="project-link-btn project-link-btn--details" data-project="3">[+] DETAILS</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Project 4: VLM OCR -->
+        <article class="project-row">
+          <div class="project-thumb crt-screen pattern-grid" data-project="4">
+            <span class="project-thumb-badge">SYS_05 // VLM OCR</span>
+            <img src="profile_pictures/projects/vlm_ocr/system_flow.png" alt="VLM Multilingual OCR Flow" data-fallback="projFallback4" />
+            <div id="projFallback4" class="project-thumb-fallback" style="display: none;">
+              <i class="fas fa-eye"></i>
+              <span class="project-thumb-label">5-LANG VLM BENCHMARK</span>
+            </div>
+          </div>
+          <div class="project-body">
+            <div class="project-tags">
+              <span class="tag-pill tag-amber">FPT SOFTWARE INTERNSHIP</span>
+              <span class="tag-pill tag-cyber">VLM</span>
+              <span class="tag-pill tag-sage">OCR</span>
+            </div>
+            <h3>VLM-Based Multilingual OCR Inference System</h3>
+            <div class="project-role">AI Engineer · 07/2025 – 09/2025</div>
+            <p class="project-desc">Benchmarked lightweight VLMs for multilingual OCR under resource constraints. Built a Dockerized production-style FastAPI + PyTorch PDF-to-text inference API extensible toward RAG document pipelines.</p>
+            <div class="project-tech">
+              <span>PyTorch</span><span>Transformers</span><span>FastAPI</span><span>Uvicorn</span><span>pypdfium2</span><span>Docker</span><span>Linux</span>
+            </div>
+            <div class="project-links">
+              <a class="project-link-btn" href="https://github.com/EntityEbisu/vlm-ocr-api" target="_blank" rel="noopener"><i class="fab fa-github"></i> [ CODE ]</a>
+              <button class="project-link-btn project-link-btn--details" data-project="4">[+] DETAILS</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===== CERTIFICATIONS (Framed Scrollable Registry) ===== -->
+    <section id="certs" class="reveal">
+      <div class="section-header-bar">
+        <div class="section-title-group">
+          <span class="section-tag">CERTS</span>
+          <h2 class="highlight-block">CERTIFICATIONS</h2>
+        </div>
+        <span class="section-meta">12+ Verified Credentials</span>
+      </div>
+
+      <div class="certs-registry">
+        <div class="certs-registry-bar">
+          <span>CERT_REGISTRY.DAT // 07 ENTRIES INDEXED</span>
+          <span>[ SCROLL TO INSPECT ]</span>
+        </div>
+        <div class="certs-registry-scroll pattern-grid">
+          <div class="certs-grid">
+            <div class="cert-card">
+              <div class="cert-icon"><i class="fas fa-language"></i></div>
+              <div class="cert-info">
+                <h4>EnglishScore C1-Advanced</h4>
+                <div class="cert-org">British Council</div>
+                <div class="cert-action"><span class="cert-score">Score: 585 / 599</span></div>
+              </div>
+            </div>
+
+            <div class="cert-card">
+              <div class="cert-icon"><i class="fas fa-layer-group"></i></div>
+              <div class="cert-info">
+                <h4>IBM Full Stack Software Developer</h4>
+                <div class="cert-org">IBM — Coursera</div>
+                <div class="cert-action"><a href="https://coursera.org/share/ecaba7312b19b8a626c825f5d34f6d8e" target="_blank" rel="noopener"><i class="fas fa-external-link-alt"></i> VERIFY CREDENTIAL</a></div>
+              </div>
+            </div>
+
+            <div class="cert-card">
+              <div class="cert-icon"><i class="fas fa-database"></i></div>
+              <div class="cert-info">
+                <h4>Big Data Specialization</h4>
+                <div class="cert-org">UC San Diego — Coursera</div>
+                <div class="cert-action"><a href="https://coursera.org/share/a8d0ce414a102f29b381df0f77e7c820" target="_blank" rel="noopener"><i class="fas fa-external-link-alt"></i> VERIFY CREDENTIAL</a></div>
+              </div>
+            </div>
+
+            <div class="cert-card">
+              <div class="cert-icon"><i class="fab fa-docker"></i></div>
+              <div class="cert-info">
+                <h4>Intro to Containers</h4>
+                <div class="cert-org">IBM — Coursera</div>
+                <div class="cert-action"><a href="https://coursera.org/share/af455dfecdfb40de20b5baa16383eb6b" target="_blank" rel="noopener"><i class="fas fa-external-link-alt"></i> VERIFY CREDENTIAL</a></div>
+              </div>
+            </div>
+
+            <div class="cert-card">
+              <div class="cert-icon"><i class="fas fa-balance-scale"></i></div>
+              <div class="cert-info">
+                <h4>AI Ethics Specialization</h4>
+                <div class="cert-org">LearnQuest — Coursera</div>
+                <div class="cert-action"><a href="https://coursera.org/share/d22b94e22491be40740f4f60a1e2b7d7" target="_blank" rel="noopener"><i class="fas fa-external-link-alt"></i> VERIFY CREDENTIAL</a></div>
+              </div>
+            </div>
+
+            <div class="cert-card">
+              <div class="cert-icon"><i class="fab fa-aws"></i></div>
+              <div class="cert-info">
+                <h4>DevOps &amp; AI on AWS</h4>
+                <div class="cert-org">Amazon Web Services — Coursera</div>
+                <div class="cert-action"><a href="https://coursera.org/share/b5dc0612a6ac263faf68053fe9765dcf" target="_blank" rel="noopener"><i class="fas fa-external-link-alt"></i> VERIFY CREDENTIAL</a></div>
+              </div>
+            </div>
+
+            <div class="cert-card">
+              <div class="cert-icon"><i class="fas fa-award"></i></div>
+              <div class="cert-info">
+                <h4>6+ Additional Credentials</h4>
+                <div class="cert-org">Coursera &amp; Engineering Courses</div>
+                <div class="cert-action"><span class="cert-score">12+ Verified Total</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CONTACT ===== -->
+    <section id="contact" class="reveal">
+      <div class="section-header-bar">
+        <div class="section-title-group">
+          <span class="section-tag">CONTACT</span>
+          <h2 class="highlight-block">GET IN TOUCH</h2>
+        </div>
+        <span class="section-meta">Have a project? Let's talk.</span>
+      </div>
+
+      <div class="contact-grid">
+        <div class="contact-channels">
+          <div class="contact-ch"><div class="ch-icon"><i class="fas fa-envelope"></i></div><div><div class="ch-label">Email</div><div class="ch-value"><a href="mailto:tminh193.bil@gmail.com">tminh193.bil@gmail.com</a></div></div></div>
+          <div class="contact-ch"><div class="ch-icon"><i class="fas fa-phone"></i></div><div><div class="ch-label">Phone</div><div class="ch-value"><a href="tel:+84985274481">098 527 4481</a></div></div></div>
+          <div class="contact-ch"><div class="ch-icon"><i class="fas fa-map-marker-alt"></i></div><div><div class="ch-label">Location</div><div class="ch-value">Hoang Mai, Hanoi</div></div></div>
+          <div class="contact-ch"><div class="ch-icon"><i class="fab fa-github"></i></div><div><div class="ch-label">GitHub</div><div class="ch-value"><a href="https://github.com/EntityEbisu" target="_blank" rel="noopener">EntityEbisu</a></div></div></div>
+          <div class="contact-ch"><div class="ch-icon"><i class="fab fa-linkedin-in"></i></div><div><div class="ch-label">LinkedIn</div><div class="ch-value"><a href="https://linkedin.com/in/ntminh1101" target="_blank" rel="noopener">ntminh1101</a></div></div></div>
+          <div class="contact-ch"><div class="ch-icon"><i class="fas fa-file-alt"></i></div><div><div class="ch-label">Resume</div><div class="ch-value"><a href="#" data-open-cv>[ VIEW / PRINT CV ]</a></div></div></div>
+        </div>
+
+        <div class="pixel-card contact-form-wrap">
+          <form id="contactForm">
+            <div class="form-row">
+              <div class="form-group"><label for="name">Name</label><input type="text" class="form-control" id="name" placeholder="Your name" required /></div>
+              <div class="form-group"><label for="email">Email</label><input type="email" class="form-control" id="email" placeholder="you@example.com" required /></div>
+            </div>
+            <div class="form-group"><label for="subject">Subject</label><input type="text" class="form-control" id="subject" placeholder="Project inquiry" /></div>
+            <div class="form-group"><label for="message">Message</label><textarea class="form-control" id="message" placeholder="Tell me about your project..." required></textarea></div>
+            <button type="submit" class="btn btn-primary btn-submit">[ SEND MESSAGE ]</button>
+            <div id="formStatus" class="form-status" aria-live="polite"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div class="footer-brand">&copy; 2026 NGUYEN TRONG MINH // BIT-PERFECT CRT</div>
+      <nav class="footer-links">
+        <a href="https://github.com/EntityEbisu" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/ntminh1101" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:tminh193.bil@gmail.com">Email</a>
+      </nav>
+    </div>
+  </footer>
+
+  <button class="back-to-top" id="backToTop" aria-label="Back to top"><i class="fas fa-arrow-up"></i></button>
+
+  <!-- Project Detail Modal -->
+  <div class="modal-overlay" id="projectModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-content">
+      <button class="modal-close" id="modalClose" aria-label="Close modal">X</button>
       <h3 id="modalTitle"></h3>
       <div class="modal-role" id="modalRole"></div>
       <div class="modal-grid">
-        <div class="modal-visual">
-          <div class="carousel">
-            <div class="carousel-track" id="carouselTrack"></div>
-            <button class="carousel-btn carousel-prev">&#9664;</button>
-            <button class="carousel-btn carousel-next">&#9654;</button>
-            <div class="carousel-dots" id="carouselDots"></div>
-          </div>
-        </div>
-        <div class="modal-desc">
+        <div>
           <div class="modal-body" id="modalBody"></div>
           <div class="modal-tech-list" id="modalTech"></div>
           <div class="modal-links" id="modalLinks"></div>
         </div>
+        <div class="carousel">
+          <div class="carousel-track crt-screen" id="carouselTrack"></div>
+          <div class="carousel-controls">
+            <button class="carousel-btn carousel-prev" aria-label="Previous slide">&#9664;</button>
+            <div class="carousel-dots" id="carouselDots"></div>
+            <button class="carousel-btn carousel-next" aria-label="Next slide">&#9654;</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
-</div>
 
-<!-- ===== CV Modal ===== -->
-<div class="modal-overlay" id="cvModal">
-  <div class="modal-content modal-content--cv">
-    <button class="modal-close" id="cvModalClose">X</button>
-
-    <div class="cv-header">
-      <h2>NGUYEN TRONG MINH</h2>
-      <p class="cv-role">AI Engineer</p>
-      <p class="cv-contact">tminh193.bil@gmail.com | github.com/EntityEbisu | Hanoi, VN</p>
-    </div>
-
-    <div class="cv-section">
-      <h3>EDUCATION</h3>
-      <div class="cv-entry">
-        <div class="cv-entry-header">
-          <span class="cv-entry-title">FPT University — B.S. Artificial Intelligence</span>
-          <span class="cv-entry-date">2021-2027</span>
+  <!-- CV Modal -->
+  <div class="modal-overlay" id="cvModal" role="dialog" aria-modal="true" aria-label="Curriculum Vitae">
+    <div class="modal-content modal-content--cv">
+      <button class="modal-close" id="cvModalClose" aria-label="Close CV modal">X</button>
+      <div class="cv-header">
+        <h2>NGUYEN TRONG MINH</h2>
+        <p class="cv-role">AI Engineer</p>
+        <p class="cv-contact">098 527 4481 | tminh193.bil@gmail.com | github.com/EntityEbisu | Hanoi, VN</p>
+      </div>
+      <div class="cv-section">
+        <h3>Education</h3>
+        <div class="cv-entry">
+          <div class="cv-entry-header"><span class="cv-entry-title">FPT University — B.S. Artificial Intelligence - IT</span><span class="cv-entry-date">2021–2027</span></div>
+          <ul><li>Expected graduation: July 2027</li><li>Awarded 30% academic scholarship (~60M VND)</li></ul>
         </div>
-        <ul><li>Expected graduation: Jan 2027</li><li>30% academic scholarship (~60 Million VND)</li></ul>
-      </div>
-    </div>
-
-    <div class="cv-section">
-      <h3>EXPERIENCE</h3>
-      <div class="cv-entry">
-        <div class="cv-entry-header">
-          <span class="cv-entry-title">Backend AI Engineer Intern — FlyRank AI</span>
-          <span class="cv-entry-date">06/2026-NOW</span>
+        <div class="cv-entry">
+          <div class="cv-entry-header"><span class="cv-entry-title">VinUniversity — AI in Action (VinGroup Applied AI Talent Program, K4)</span><span class="cv-entry-date">08/2026–12/2026</span></div>
+          <ul><li>Fully paid applied AI talent program with stipends</li><li>Studying Applied AI in Software Engineering and Product Development</li></ul>
         </div>
-        <ul><li>Completing a structured internship with tracks in AI Fluency and Backend AI Engineering</li><li>Building foundational skills in CRUD API development, database integration, and containerization</li><li>Applying AI tools methodically as collaborative engineering partners throughout the development process</li></ul>
       </div>
-      <div class="cv-entry">
-        <div class="cv-entry-header">
-          <span class="cv-entry-title">Generative AI Collaborator — TPBank</span>
-          <span class="cv-entry-date">05/2026-NOW</span>
+      <div class="cv-section">
+        <h3>Experience</h3>
+        <div class="cv-entry">
+          <div class="cv-entry-header"><span class="cv-entry-title">AI Engineer Intern (R&amp;D) — Vinsmart Future (VSF)</span><span class="cv-entry-date">10/2026–NOW</span></div>
+          <ul><li>Prototyped a bilingual (VI + EN) semi-automated content moderation system — MVP model: 92.5% reject precision, 79.8% automated coverage, 20,000+ automated decisions/day projected throughput</li><li>Collaborated on an automation tool for web payload testing, and built evaluation harnesses with a result-data analysis dashboard</li></ul>
         </div>
-        <ul><li>Tested internal AI systems with prompt-based scenarios</li><li>Investigated failure modes and edge cases</li><li>Benchmarked alternative models and workflows</li><li>Delivered recommendations to senior engineers</li></ul>
-      </div>
-      <div class="cv-entry">
-        <div class="cv-entry-header">
-          <span class="cv-entry-title">AI Engineer Intern — FPT Software</span>
-          <span class="cv-entry-date">11/2025-04/2026</span>
+        <div class="cv-entry">
+          <div class="cv-entry-header"><span class="cv-entry-title">Generative AI Collaborator — TPBank</span><span class="cv-entry-date">05/2026–07/2026</span></div>
+          <ul><li>Tested internal AI systems with prompt-based scenarios for quality, robustness, and consistency</li><li>Investigated failure modes, benchmarked alternative models/workflows, and delivered findings to senior engineers</li></ul>
         </div>
-        <ul><li>AkaOCR project: system testing &amp; anomaly analysis</li><li>Benchmarked VLMs for OCR &amp; document understanding</li><li>Designed weighted evaluation framework</li><li>Proposed deployment approaches</li></ul>
-      </div>
-      <div class="cv-entry">
-        <div class="cv-entry-header">
-          <span class="cv-entry-title">Image Data Processing Collaborator — INFINIQ Vietnam &amp; TEKTRA</span>
-          <span class="cv-entry-date">01/2024-12/2024</span>
+        <div class="cv-entry">
+          <div class="cv-entry-header"><span class="cv-entry-title">AI Engineer Intern — FPT Software</span><span class="cv-entry-date">11/2025–04/2026</span></div>
+          <ul><li>AkaOCR project: system testing &amp; failure/anomaly analysis</li><li>Benchmarked 12 Vision-Language Models (VLMs) and multimodal LLMs across 5-language documents, designed weighted evaluation framework, and proposed deployment approaches</li></ul>
         </div>
-        <ul><li>2D/3D object labeling for CV model development</li><li>Refined AI-generated bounding boxes</li><li>Traffic data projects (vehicles, pedestrians)</li></ul>
+        <div class="cv-entry">
+          <div class="cv-entry-header"><span class="cv-entry-title">Image Data Processing Collaborator — INFINIQ Vietnam &amp; TEKTRA</span><span class="cv-entry-date">01/2024–12/2024</span></div>
+          <ul><li>2D/3D object labeling and bounding-box refinement for traffic CV datasets</li></ul>
+        </div>
       </div>
-    </div>
-
-    <div class="cv-section">
-      <h3>SKILLS</h3>
-      <div class="cv-skills">
-        <div class="cv-skill-group"><span class="cv-skill-cat">Languages:</span> Python, R, HTML/CSS, SQL</div>
-        <div class="cv-skill-group"><span class="cv-skill-cat">AI/ML:</span> PyTorch, TensorFlow, LangChain, Transformers, YOLOv8, ChromaDB, RAG, Prompt Engineering</div>
-        <div class="cv-skill-group"><span class="cv-skill-cat">Frameworks:</span> FastAPI, Flask, Streamlit, Docker, Git, Linux, MongoDB</div>
+      <div class="cv-section">
+        <h3>Skills</h3>
+        <div class="cv-skills">
+          <div><span class="cv-skill-cat">Languages:</span> Python, R, TypeScript, JavaScript, Node.js, HTML5/CSS, SQL</div>
+          <div><span class="cv-skill-cat">AI / ML &amp; GenAI:</span> PyTorch, TensorFlow, LangChain, LangGraph, LangFuse, Transformers, YOLOv8, ChromaDB, RAG, Prompt Engineering</div>
+          <div><span class="cv-skill-cat">Backend &amp; DevOps:</span> FastAPI, Flask, Streamlit, PostgreSQL, MongoDB, SQLite, Docker / Compose, Pytest, Git, Linux/Unix</div>
+        </div>
       </div>
-    </div>
-
-    <div class="cv-section">
-      <h3>KEY PROJECTS</h3>
-      <div class="cv-entry">
-        <div class="cv-entry-header"><span class="cv-entry-title">Real-Time Bilingual Speech Translation — VAIC 2026</span></div>
-        <ul><li>On-device EN/VI speech translation with sherpa-onnx &amp; ML Kit</li><li>Led speaker diarization for multi-speaker conversations</li></ul>
+      <div class="cv-section">
+        <h3>Key Projects</h3>
+        <div class="cv-entry">
+          <div class="cv-entry-header"><span class="cv-entry-title">Bilingual Semi-Automated Content Moderation — VSF (AI in Action)</span></div>
+          <ul><li>VI+EN semi-automated moderation MVP: 92.5% reject precision, 79.8% coverage, 7.1% critical miss (2k run); 20,000+ automated decisions/day projected T4 throughput</li></ul>
+        </div>
+        <div class="cv-entry">
+          <div class="cv-entry-header"><span class="cv-entry-title">Evidelle — VMEC Clinical Summary Agent (AI in Action)</span></div>
+          <ul><li>LangChain/LangGraph clinical RAG with citations, human-in-the-loop DRAFT safety, FastAPI + PostgreSQL, 500+ pytest tests</li></ul>
+        </div>
+        <div class="cv-entry">
+          <div class="cv-entry-header"><span class="cv-entry-title">Real-Time Bilingual Speech Translation — VAIC 2026</span><span class="cv-entry-date">07/2026</span></div>
+          <ul><li>On-device EN/VI speech translation &amp; offline speaker diarization (sherpa-onnx + pyannote)</li></ul>
+        </div>
+        <div class="cv-entry">
+          <div class="cv-entry-header"><span class="cv-entry-title">Agentic Conversational AI &amp; VLM Multilingual OCR</span><span class="cv-entry-date">2025</span></div>
+          <ul><li>ChromaDB RAG support agent + Dockerized FastAPI/PyTorch VLM OCR inference API</li></ul>
+        </div>
       </div>
-      <div class="cv-entry">
-        <div class="cv-entry-header"><span class="cv-entry-title">VLM-Based Multilingual OCR Inference System</span></div>
-        <ul><li>Benchmarked lightweight VLMs for 5-language OCR (Vietnamese, English, Chinese, Japanese, Korean) under resource constraints</li><li>Production inference API with FastAPI + PyTorch, Dockerized</li></ul>
+      <div class="cv-section">
+        <h3>Certifications</h3>
+        <p style="font-size: 0.88rem; color: var(--text-secondary);">British Council EnglishScore C1-Advanced (585/599), IBM Full Stack Software Developer, Big Data Specialization (UC San Diego), Intro to Containers (IBM), AI Ethics (LearnQuest), DevOps &amp; AI on AWS.</p>
       </div>
-      <div class="cv-entry">
-        <div class="cv-entry-header"><span class="cv-entry-title">Agentic Conversational AI System (RAG + Workflow)</span></div>
-        <ul><li>Modular e-commerce support agent with RAG (HuggingFace + ChromaDB)</li><li>Multi-turn orchestration, session memory, FastAPI backend</li></ul>
-      </div>
-    </div>
-
-    <div class="cv-section">
-      <h3>CERTIFICATIONS</h3>
-      <p class="cv-note">12+ engineering-relevant credentials including IBM Full Stack Developer, Big Data Specialization (UC San Diego), AI Ethics (LearnQuest), Intro to Containers (IBM), DevOps &amp; AI on AWS (Amazon), and more.</p>
-    </div>
-
-    <div class="cv-download">
-      <button id="cvDownloadBtn" class="btn btn-primary"><i class="fas fa-download"></i> DOWNLOAD CV</button>
-    </div>
-  </div>
-</div>
-
-<!-- ===== Certs ===== -->
-<section class="certifications" id="certs">
-  <div class="container">
-    <div class="section-header reveal"><div class="section-tag">CERTS</div><h2>CERTIFICATIONS</h2><p class="subtitle">Credentials &amp; achievements.</p></div>
-    <div class="certs-grid">
-      <div class="cert-card reveal"><div class="cert-icon"><i class="fas fa-language"></i></div><div class="cert-info"><h5>ENGLISHSCORE C1</h5><div class="cert-org">British Council</div><div class="cert-score">Score: 585/599</div></div></div>
-      <div class="cert-card reveal reveal-delay-1"><div class="cert-icon"><i class="fas fa-layer-group"></i></div><div class="cert-info"><h5>IBM FULL STACK DEVELOPER</h5><div class="cert-org">IBM - Coursera</div><div class="cert-link"><a href="https://coursera.org/share/ecaba7312b19b8a626c825f5d34f6d8e" target="_blank"><i class="fas fa-external-link-alt"></i> VIEW</a></div></div></div>
-      <div class="cert-card reveal reveal-delay-2"><div class="cert-icon"><i class="fas fa-database"></i></div><div class="cert-info"><h5>BIG DATA SPECIALIZATION</h5><div class="cert-org">UC San Diego - Coursera</div><div class="cert-link"><a href="https://coursera.org/share/a8d0ce414a102f29b381df0f77e7c820" target="_blank"><i class="fas fa-external-link-alt"></i> VIEW</a></div></div></div>
-      <div class="cert-card reveal reveal-delay-3"><div class="cert-icon"><i class="fab fa-docker"></i></div><div class="cert-info"><h5>INTRO TO CONTAINERS</h5><div class="cert-org">IBM - Coursera</div><div class="cert-link"><a href="https://coursera.org/share/af455dfecdfb40de20b5baa16383eb6b" target="_blank"><i class="fas fa-external-link-alt"></i> VIEW</a></div></div></div>
-      <div class="cert-card reveal reveal-delay-4"><div class="cert-icon"><i class="fas fa-balance-scale"></i></div><div class="cert-info"><h5>AI ETHICS SPECIALIZATION</h5><div class="cert-org">LearnQuest - Coursera</div><div class="cert-link"><a href="https://coursera.org/share/d22b94e22491be40740f4f60a1e2b7d7" target="_blank"><i class="fas fa-external-link-alt"></i> VIEW</a></div></div></div>
-      <div class="cert-card reveal reveal-delay-5"><div class="cert-icon"><i class="fab fa-aws"></i></div><div class="cert-info"><h5>DEVOPS &amp; AI ON AWS</h5><div class="cert-org">Amazon Web Services - Coursera</div><div class="cert-link"><a href="https://coursera.org/share/b5dc0612a6ac263faf68053fe9765dcf" target="_blank"><i class="fas fa-external-link-alt"></i> VIEW</a></div></div></div>
-    </div>
-  </div>
-</section>
-
-<!-- ===== Contact ===== -->
-<section class="contact" id="contact">
-  <div class="container">
-    <div class="section-header reveal"><div class="section-tag">CONTACT</div><h2>GET IN TOUCH</h2><p class="subtitle">Have a project? Let's talk.</p></div>
-    <div class="contact-grid">
-      <div class="contact-channels reveal">
-        <div class="contact-ch"><div class="ch-icon"><i class="fas fa-envelope"></i></div><div><div class="ch-label">EMAIL</div><div class="ch-value"><a href="mailto:tminh193.bil@gmail.com">tminh193.bil@gmail.com</a></div></div></div>
-        <div class="contact-ch"><div class="ch-icon"><i class="fas fa-map-marker-alt"></i></div><div><div class="ch-label">LOCATION</div><div class="ch-value">Hoang Mai, Hanoi</div></div></div>
-        <div class="contact-ch"><div class="ch-icon"><i class="fab fa-github"></i></div><div><div class="ch-label">GITHUB</div><div class="ch-value"><a href="https://github.com/EntityEbisu">EntityEbisu</a></div></div></div>
-        <div class="contact-ch"><div class="ch-icon"><i class="fab fa-linkedin-in"></i></div><div><div class="ch-label">LINKEDIN</div><div class="ch-value"><a href="https://linkedin.com/in/ntminh1101">ntminh1101</a></div></div></div>
-        <div class="contact-ch"><div class="ch-icon"><i class="fas fa-file-pdf"></i></div><div><div class="ch-label">CV</div><div class="ch-value"><a href="#" id="cvContactLink">VIEW CV</a></div></div></div>
-      </div>
-      <div class="contact-form-wrap reveal reveal-delay-1">
-        <form id="contactForm">
-          <div class="form-row"><div class="form-group"><label for="name">NAME</label><input type="text" class="form-control" id="name" placeholder="Your name" required/></div><div class="form-group"><label for="email">EMAIL</label><input type="email" class="form-control" id="email" placeholder="you@example.com" required/></div></div>
-          <div class="form-group"><label for="subject">SUBJECT</label><input type="text" class="form-control" id="subject" placeholder="Project inquiry"/></div>
-          <div class="form-group"><label for="message">MESSAGE</label><textarea class="form-control" id="message" placeholder="Tell me about your project..." required></textarea></div>
-          <button type="submit" class="btn-submit">SEND MESSAGE</button>
-        </form>
+      <div class="cv-download">
+        <a href="CV_NguyenTrongMinh_AIEngineer.pdf" target="_blank" rel="noopener" class="btn btn-primary"><i class="fas fa-file-pdf"></i> PREVIEW PDF</a>
+        <a href="CV_NguyenTrongMinh_AIEngineer.pdf" download="CV_NguyenTrongMinh_AIEngineer.pdf" class="btn btn-cyber"><i class="fas fa-download"></i> DOWNLOAD PDF</a>
+        <button id="cvPrintBtn" class="btn btn-secondary"><i class="fas fa-print"></i> PRINT</button>
+        <button id="cvDownloadBtn" class="btn btn-secondary"><i class="fas fa-code"></i> EXPORT HTML</button>
       </div>
     </div>
   </div>
-</section>
 
-<footer><div class="container"><p>&copy; 2026 NGUYEN TRONG MINH &mdash; PIXEL THEME &mdash; LAST UPDATED JULY 2026</p></div></footer>
-<button class="back-to-top" id="backToTop"><i class="fas fa-arrow-up"></i></button>
+  <!-- Fullscreen Image Viewer -->
+  <div class="image-viewer" id="imageViewer">
+    <button class="modal-close" id="viewerClose" aria-label="Close image viewer">X</button>
+    <div class="image-viewer-content" id="imageViewerContent"></div>
+  </div>
 
-<!-- Image Viewer (fullscreen) -->
-<div class="image-viewer" id="imageViewer">
-  <button class="image-viewer-close" id="viewerClose">X</button>
-  <div class="image-viewer-content" id="imageViewerContent"></div>
-</div>
-
-<script>
-(function() {
-  'use strict';
-
-  // Theme state shared across canvas contexts
-  let isLight = false;
-
-  // ============================================================
-  // 1. PIXEL BOARD — background grid with hover raise effect
-  // ============================================================
-
-  (function initPixelBoard() {
-    const canvas = document.createElement('canvas');
-    canvas.id = 'pixelBoard';
-    document.body.prepend(canvas);
-    const ctx = canvas.getContext('2d');
-
-    const pix = 22;
-    let cols, rows, pixels = [];
-    let mouseX = -999, mouseY = -999;
-    const boardOpacity = 0.85;
-    const hoverRadius = 65;
-
-    function getColor(bright) {
-      if (isLight) {
-        return `rgba(5, 150, 105, ${bright * 0.9})`;
-      }
-      return `rgba(168, 85, 247, ${bright * boardOpacity})`;
-    }
-    function getShadowColor(bright) {
-      if (isLight) return `rgba(5, 150, 105, ${bright * 0.1})`;
-      return `rgba(0, 0, 0, ${bright * 0.3})`;
-    }
-
-    function resize() {
-      const dpr = window.devicePixelRatio || 1;
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
-      ctx.scale(dpr, dpr);
-      cols = Math.ceil(w / pix) + 1;
-      rows = Math.ceil(h / pix) + 1;
-      pixels = [];
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          pixels.push({ x: c * pix, y: r * pix, phase: Math.random() * Math.PI * 2, baseBright: 0.09 + Math.random() * 0.10 });
-        }
-      }
-    }
-
-    function draw() {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      ctx.clearRect(0, 0, w, h);
-      const time = performance.now() / 1000;
-
-      for (const p of pixels) {
-        const wave = Math.sin(time * 0.3 + p.phase) * 0.06;
-        const dx = p.x + pix/2 - mouseX;
-        const dy = p.y + pix/2 - mouseY;
-        const dist = Math.sqrt(dx*dx + dy*dy);
-        let mouseBoost = 0;
-        if (dist < hoverRadius) {
-          mouseBoost = (1 - dist / hoverRadius) * 0.2;
-        }
-        let bright = p.baseBright + wave + mouseBoost;
-        bright = Math.max(0.02, Math.min(0.6, bright));
-
-        if (mouseBoost > 0.01) {
-          const raise = Math.min(5, mouseBoost * 20);
-          ctx.fillStyle = getShadowColor(mouseBoost);
-          ctx.fillRect(p.x + 3, p.y + 3, pix - 1 + raise, pix - 1 + raise);
-          ctx.fillStyle = getColor(bright + mouseBoost * 0.2);
-          ctx.fillRect(p.x - raise * 0.4, p.y - raise * 0.4, pix - 1 + raise, pix - 1 + raise);
-        } else {
-          ctx.fillStyle = getColor(bright);
-          ctx.fillRect(p.x, p.y, pix - 1, pix - 1);
-        }
-      }
-    }
-
-    function animate() { draw(); requestAnimationFrame(animate); }
-
-    window.addEventListener('mousemove', (e) => { mouseX = e.clientX; mouseY = e.clientY; });
-    window.addEventListener('mouseleave', () => { mouseX = -999; mouseY = -999; });
-
-    resize();
-    window.addEventListener('resize', resize);
-    animate();
-
-    window.__updatePixelBoard = function() { /* repaint on next frame */ };
-  })();
-
-  // ============================================================
-  // 3. THEME TOGGLE
-  // ============================================================
-
-  const themeBtn = document.getElementById('themeToggle');
-  const themeIcon = themeBtn.querySelector('i');
-  themeBtn.addEventListener('click', () => {
-    isLight = !isLight;
-    document.body.classList.toggle('light-mode', isLight);
-    themeIcon.className = isLight ? 'fas fa-sun' : 'fas fa-moon';
-  });
-
-  // ============================================================
-  // 4. PRELOADER
-  // ============================================================
-  window.addEventListener('load', () => setTimeout(() => document.getElementById('preloader').classList.add('hidden'), 600));
-
-  // ============================================================
-  // 5. MOBILE NAV
-  // ============================================================
-  const navToggle = document.getElementById('navToggle');
-  const navLinks = document.getElementById('navLinks');
-  navToggle.addEventListener('click', () => {
-    navLinks.classList.toggle('open');
-    navToggle.textContent = navLinks.classList.contains('open') ? 'CLOSE' : 'MENU';
-  });
-  navLinks.querySelectorAll('a').forEach(link => {
-    link.addEventListener('click', () => { navLinks.classList.remove('open'); navToggle.textContent = 'MENU'; });
-  });
-
-  // ============================================================
-  // 6. TYPED EFFECT
-  // ============================================================
-  const roles = ['AI Engineer Intern', 'Conversational AI Builder', 'RAG Pipeline Architect', 'Computer Vision Dev', 'Agentic Workflow Designer'];
-  let roleIdx = 0, charIdx = 0, deleting = false;
-  const typedEl = document.getElementById('typedText');
-  function typeEffect() {
-    const cur = roles[roleIdx];
-    if (deleting) {
-      typedEl.textContent = cur.substring(0, charIdx--);
-      if (charIdx < 0) { deleting = false; roleIdx = (roleIdx + 1) % roles.length; setTimeout(typeEffect, 400); return; }
-      setTimeout(typeEffect, 30);
-    } else {
-      typedEl.textContent = cur.substring(0, charIdx++);
-      if (charIdx > cur.length) { deleting = true; setTimeout(typeEffect, 2000); return; }
-      setTimeout(typeEffect, 60);
-    }
-  }
-  typeEffect();
-
-  // ============================================================
-  // 7. COUNTER ANIMATION
-  // ============================================================
-  function animateCounters() {
-    document.querySelectorAll('.counter').forEach(c => {
-      const t = parseInt(c.dataset.target);
-      if (isNaN(t)) return;
-      (function upd() { const v = parseInt(c.textContent)||0; const inc = Math.ceil(t/40); if (v < t) { c.textContent = Math.min(v+inc, t); requestAnimationFrame(upd); } else c.textContent = t; })();
-    });
-  }
-
-  // ============================================================
-  // 8. SCROLL REVEAL
-  // ============================================================
-  const revObs = new IntersectionObserver((entries) => {
-    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); revObs.unobserve(e.target); } });
-  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
-  document.querySelectorAll('.reveal').forEach(el => revObs.observe(el));
-
-  // ============================================================
-  // 9. STATS OBSERVER + NAV EVENTS
-  // ============================================================
-  new IntersectionObserver((entries) => {
-    entries.forEach(e => { if (e.isIntersecting) { animateCounters(); } });
-  }, { threshold: 0.5 }).observe(document.querySelector('.stats-bar'));
-
-  const sections = document.querySelectorAll('section[id]');
-  const navItems = document.querySelectorAll('.nav-links a:not(.theme-toggle)');
-  function updateNav() {
-    let cur = '';
-    sections.forEach(s => { const t = s.offsetTop - 150; const b = t + s.offsetHeight; if (window.scrollY >= t && window.scrollY < b) cur = s.id; });
-    navItems.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + cur));
-  }
-  window.addEventListener('scroll', updateNav);
-  const backBtn = document.getElementById('backToTop');
-  window.addEventListener('scroll', () => backBtn.classList.toggle('show', window.scrollY > 400));
-  backBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
-
-  // ============================================================
-  // 10. PIXEL SCROLL PROGRESS
-  // ============================================================
-  (function initScrollPixels() {
-    const count = 28;
-    const container = document.createElement('div');
-    container.id = 'scrollPixels';
-    const pixels = [];
-    for (let i = 0; i < count; i++) {
-      const p = document.createElement('div');
-      p.className = 'scroll-pixel';
-      container.appendChild(p);
-      pixels.push(p);
-    }
-    document.body.appendChild(container);
-    function updatePixels() {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const pct = max > 0 ? window.scrollY / max : 1;
-      const lit = Math.round(pct * count);
-      pixels.forEach((p, i) => p.classList.toggle('lit', i < lit));
-    }
-    window.addEventListener('scroll', updatePixels);
-    updatePixels();
-  })();
-
-  // ============================================================
-  // 11. PROJECT MODALS
-  // ============================================================
-  const projectData = [
-    { title: 'REAL-TIME BILINGUAL SPEECH TRANSLATION — VAIC 2026', role: 'AI System Tester & Audio Diarization Lead',
-      body: '<p>Real-time English-Vietnamese speech translation app built during the Vietnam AI Challenge 2026 (3-day hackathon, 6-person team):</p><ul><li>Contributed to initial pipeline architecture for fully on-device ASR and translation (no internet required)</li><li>Led offline speaker diarization using sherpa-onnx + pyannote segmentation for multi-speaker conversations</li><li>Drove iterative testing across the ASR → translation → LAN relay pipeline under tight 3-day deadline</li></ul>',
-      tech: ['React Native', 'TypeScript', 'sherpa-onnx', 'ML Kit', 'Expo', 'TCP Socket'],
-      links: [{ icon: 'fab fa-github', text: 'REPO', url: 'https://github.com/kdn205/sea-vietnam-vaic' }],
-      images: [
-        { src: 'profile_pictures/projects/android_translator/app_pic_welcome.jpg', label: 'WELCOME SCREEN' },
-        { src: 'profile_pictures/projects/android_translator/app_chat_console.jpg', label: 'CHAT CONSOLE' },
-        { src: 'profile_pictures/projects/android_translator/app_system_architecture.png', label: 'SYSTEM ARCHITECTURE' }
-      ] },
-    { title: 'AGENTIC CONVERSATIONAL AI SYSTEM (RAG + WORKFLOW ORCHESTRATION)', role: 'AI Engineer / System Architect',
-      body: '<p>Designed and developed a modular conversational AI system simulating e-commerce customer support workflows:</p><ul><li>RAG pipeline with HuggingFace embeddings + ChromaDB</li><li>Multi-turn workflow orchestration with session memory and validation</li><li>FastAPI backend with modular routing</li><li>Streamlit frontend for interactive demo</li><li>Scalable design for future hybrid LLM orchestration</li></ul>',
-      tech: ['Python', 'FastAPI', 'ChromaDB', 'HuggingFace', 'Streamlit', 'SQLite', 'Docker', 'OpenRouter'],
-      links: [{ icon: 'fab fa-github', text: 'REPO', url: 'https://github.com/EntityEbisu/ai-agent-system' }, { icon: 'fas fa-video', text: 'DEMO', url: 'https://drive.google.com/file/d/1W2dSLgPNfV5QncPiIsaLtiA7A6l-DTyS/view' }],
-      images: [] },
-    { title: 'VLM-BASED MULTILINGUAL OCR INFERENCE SYSTEM', role: 'AI Engineer',
-      body: '<p>Benchmarked and deployed lightweight Vision-Language Models for 5-language OCR (Vietnamese, English, Chinese, Japanese, Korean) under 6GB VRAM:</p><ul><li>Evaluated Idefics2, Qwen-VL, PaliGemma, Phi-3-vision on accuracy/latency/VRAM</li><li>Production inference API: FastAPI + PyTorch + batch processing</li><li>PDF → image → OCR → structured text pipeline</li><li>Docker containerized for reproducibility</li></ul>',
-      tech: ['PyTorch', 'FastAPI', 'Docker', 'Uvicorn', 'Pillow', 'Transformers', 'CUDA'],
-      links: [{ icon: 'fab fa-github', text: 'REPO', url: 'https://github.com/EntityEbisu/vlm-ocr-api' }],
-      images: [
-        { src: 'profile_pictures/projects/vlm_ocr/system_flow.png', label: 'SYSTEM FLOW' },
-        { src: 'profile_pictures/projects/vlm_ocr/benchmark_conditions.png', label: 'BENCHMARK CONDITIONS' },
-        { src: 'profile_pictures/projects/vlm_ocr/model_selection.png', label: 'MODEL SELECTION' }
-      ] }
-  ];
-
-  const modalOverlay = document.getElementById('projectModal');
-  const modalClose = document.getElementById('modalClose');
-  const modalTitle = document.getElementById('modalTitle');
-  const modalRole = document.getElementById('modalRole');
-  const modalBody = document.getElementById('modalBody');
-  const modalTech = document.getElementById('modalTech');
-  const modalLinks = document.getElementById('modalLinks');
-  const carouselTrack = document.getElementById('carouselTrack');
-  const carouselDots = document.getElementById('carouselDots');
-  let currentImageIdx = 0;
-  let currentImages = [];
-
-  function renderCarousel() {
-    if (!carouselTrack || !carouselDots) return;
-    carouselTrack.innerHTML = currentImages.map((img, i) =>
-      `<div class="carousel-slide${i === currentImageIdx ? ' active' : ''}" data-index="${i}">
-        ${img.src
-          ? `<img class="modal-img-real" src="${img.src}" alt="${img.label}" data-viewer="${i}" />`
-          : `<div class="modal-img-placeholder" data-viewer="${i}">
-              <i class="${img.icon || 'fas fa-image'}"></i>
-              <span class="pl-label">${img.label}</span>
-            </div>`}
-      </div>`
-    ).join('');
-    carouselDots.innerHTML = currentImages.map((_, i) =>
-      `<span class="carousel-dot${i === currentImageIdx ? ' active' : ''}" data-index="${i}"></span>`
-    ).join('');
-  }
-
-  function goToSlide(idx) {
-    if (idx < 0) idx = currentImages.length - 1;
-    if (idx >= currentImages.length) idx = 0;
-    currentImageIdx = idx;
-    document.querySelectorAll('.carousel-slide').forEach((el, i) => el.classList.toggle('active', i === idx));
-    document.querySelectorAll('.carousel-dot').forEach((el, i) => el.classList.toggle('active', i === idx));
-  }
-
-  function openModal(idx) {
-    const p = projectData[idx];
-    if (!p) return;
-    modalTitle.textContent = p.title;
-    modalRole.textContent = p.role;
-    modalBody.innerHTML = p.body;
-    modalTech.innerHTML = p.tech.map(t => `<span>${t}</span>`).join('');
-    modalLinks.innerHTML = p.links.map(l => `<a href="${l.url}" target="_blank"><i class="${l.icon}"></i> ${l.text}</a>`).join('');
-    currentImages = p.images;
-    currentImageIdx = 0;
-    if (currentImages.length > 0) { renderCarousel(); }
-    else { carouselTrack.innerHTML = ''; carouselDots.innerHTML = ''; }
-    modalOverlay.classList.add('open');
-    document.body.style.overflow = 'hidden';
-  }
-
-  function closeModal() { modalOverlay.classList.remove('open'); document.body.style.overflow = ''; }
-
-  document.querySelectorAll('.modal-trigger-pixel').forEach(btn => {
-    btn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); openModal(parseInt(btn.dataset.project)); });
-  });
-  modalClose.addEventListener('click', closeModal);
-  modalOverlay.addEventListener('click', (e) => { if (e.target === modalOverlay) closeModal(); });
-
-  // ============================================================
-  // CV Modal
-  // ============================================================
-  const cvModal = document.getElementById('cvModal');
-  const cvModalClose = document.getElementById('cvModalClose');
-  function openCVModal() { cvModal.classList.add('open'); document.body.style.overflow = 'hidden'; }
-  function closeCVModal() { cvModal.classList.remove('open'); document.body.style.overflow = ''; }
-  document.getElementById('cvBtn').addEventListener('click', (e) => { e.preventDefault(); openCVModal(); });
-  document.getElementById('cvContactLink').addEventListener('click', (e) => { e.preventDefault(); openCVModal(); });
-  cvModalClose.addEventListener('click', closeCVModal);
-  cvModal.addEventListener('click', (e) => { if (e.target === cvModal) closeCVModal(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeModal(); closeCVModal(); closeImageViewer(); } });
-
-  // CV Download — generate standalone HTML file
-  document.getElementById('cvDownloadBtn').addEventListener('click', function() {
-    const cvContent = document.getElementById('cvModal').querySelector('.modal-content--cv').innerHTML;
-    const standalone = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>CV_NguyenTrongMinh_AIEngineer</title>' +
-      '<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">' +
-      '<style>' +
-      'body{font-family:\'VT323\',\'Courier New\',monospace;background:#0a001a;color:#eeeaff;padding:40px;max-width:800px;margin:0 auto;}' +
-      '.cv-header{text-align:center;margin-bottom:28px;padding-bottom:20px;border-bottom:3px solid #a855f7;}' +
-      '.cv-header h2{font-family:\'Press Start 2P\',monospace;font-size:clamp(0.5rem,1.5vw,0.7rem);color:#c084fc;margin-bottom:4px;}' +
-      '.cv-header .cv-role{font-size:1rem;color:#22d3ee;margin-bottom:8px;}' +
-      '.cv-header .cv-contact{font-size:0.9rem;color:#7c6da4;}' +
-      '.cv-section{margin-bottom:24px;}' +
-      '.cv-section h3{font-family:\'Press Start 2P\',monospace;font-size:0.5rem;color:#22d3ee;margin-bottom:12px;padding-bottom:6px;border-bottom:1px solid rgba(168,85,247,0.25);}' +
-      '.cv-entry{margin-bottom:14px;}' +
-      '.cv-entry-header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:4px;}' +
-      '.cv-entry-title{font-weight:700;color:#eeeaff;font-size:0.95rem;}' +
-      '.cv-entry-date{font-family:\'Press Start 2P\',monospace;font-size:0.35rem;color:#7c6da4;white-space:nowrap;}' +
-      '.cv-entry ul{padding-left:20px;margin:4px 0 0 0;}' +
-      '.cv-entry ul li{font-size:0.9rem;color:#c4b5fd;margin-bottom:2px;}' +
-      '.cv-entry ul li::marker{color:#c084fc;content:\'> \';}' +
-      '.cv-skills{display:flex;flex-direction:column;gap:8px;}' +
-      '.cv-skill-group{font-size:0.9rem;color:#c4b5fd;}' +
-      '.cv-skill-cat{font-weight:700;color:#eeeaff;}' +
-      '.cv-note{font-size:0.9rem;color:#c4b5fd;}' +
-      '.cv-download{text-align:center;margin-top:28px;padding-top:20px;border-top:3px solid #a855f7;}' +
-      '.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;font-family:\'Press Start 2P\',monospace;font-size:0.45rem;cursor:pointer;text-decoration:none;}' +
-      '.btn-primary{border:3px solid #a855f7;background:rgba(168,85,247,0.12);color:#eeeaff;box-shadow:4px 4px 0 0 rgba(0,0,0,0.6);}' +
-      '</style></head><body>' + cvContent.replace(/<button[^>]*id=\"cvDownloadBtn\"[^>]*>.*?<\/button>/, '') + '</body></html>';
-    const blob = new Blob([standalone], {type: 'text/html'});
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'CV_NguyenTrongMinh_AIEngineer.html';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-  });
-
-  // Carousel navigation (delegated)
-  document.addEventListener('click', (e) => {
-    const prev = e.target.closest('.carousel-prev');
-    const next = e.target.closest('.carousel-next');
-    const dot = e.target.closest('.carousel-dot');
-    const viewer = e.target.closest('.modal-img-real, .modal-img-placeholder');
-    if (prev) { goToSlide(currentImageIdx - 1); }
-    else if (next) { goToSlide(currentImageIdx + 1); }
-    else if (dot) { goToSlide(parseInt(dot.dataset.index)); }
-    else if (viewer && viewer.closest('.modal-overlay.open')) {
-      const slide = viewer.closest('.carousel-slide');
-      const imgIdx = parseInt(slide ? slide.dataset.index : viewer.dataset.viewer);
-      if (!isNaN(imgIdx) && currentImages[imgIdx]) { openImageViewer(imgIdx); }
-    }
-  });
-
-  // ============================================================
-  // 12. IMAGE VIEWER
-  // ============================================================
-  const imageViewer = document.getElementById('imageViewer');
-  const viewerContent = document.getElementById('imageViewerContent');
-  const viewerClose = document.getElementById('viewerClose');
-
-  function openImageViewer(idx) {
-    const img = currentImages[idx];
-    if (!img) return;
-    if (img.src) {
-      viewerContent.innerHTML = `<img src="${img.src}" alt="${img.label}" />`;
-    } else {
-      viewerContent.innerHTML = `
-        <div class="viewer-placeholder">
-          <i class="${img.icon || 'fas fa-image'}"></i>
-          <span class="pl-label">${img.label}</span>
-        </div>`;
-    }
-    imageViewer.classList.add('open');
-    document.body.style.overflow = 'hidden';
-  }
-
-  function closeImageViewer() {
-    imageViewer.classList.remove('open');
-    document.body.style.overflow = '';
-  }
-
-  viewerClose.addEventListener('click', closeImageViewer);
-  imageViewer.addEventListener('click', (e) => { if (e.target === imageViewer) closeImageViewer(); });
-
-  // ============================================================
-  // 13. CONTACT FORM
-  // ============================================================
-  document.getElementById('contactForm').addEventListener('submit', function(e) {
-    e.preventDefault();
-    const btn = this.querySelector('.btn-submit');
-    const orig = btn.textContent;
-    btn.textContent = 'SENDING...'; btn.disabled = true;
-    const data = { name: document.getElementById('name').value.trim(), email: document.getElementById('email').value.trim(), subject: document.getElementById('subject').value.trim(), message: document.getElementById('message').value.trim() };
-    fetch('https://formsubmit.co/ajax/tminh193.bil@gmail.com', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(data) })
-      .then(r => r.json()).then(d => { if (d.success) { btn.textContent = 'SENT!'; btn.style.borderColor = '#22d3ee'; this.reset(); setTimeout(() => { btn.textContent = orig; btn.style.borderColor = ''; btn.disabled = false; }, 3000); } else throw Error(); })
-      .catch(() => { btn.textContent = 'FAILED - EMAIL ME'; btn.style.borderColor = '#f472b6'; setTimeout(() => { btn.textContent = orig; btn.style.borderColor = ''; btn.disabled = false; }, 4000); });
-  });
-})();
-</script>
+  <script defer src="app.js"></script>
 </body>
 </html>
