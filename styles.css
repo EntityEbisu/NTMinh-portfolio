@@ -1424,9 +1424,9 @@ body.light-mode .stat-card {
   align-items: start;
 }
 .contact-channels {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
 }
 .contact-ch {
   display: flex;
@@ -1978,7 +1978,8 @@ footer {
   .stats-bar {
     grid-template-columns: repeat(2, 1fr);
   }
-  .certs-grid {
+  .certs-grid,
+  .contact-channels {
     grid-template-columns: repeat(2, 1fr);
   }
   .project-row {
@@ -2021,6 +2022,7 @@ footer {
     max-height: 360px;
   }
   .certs-grid,
+  .contact-channels,
   .info-grid,
   .form-row {
     grid-template-columns: 1fr;
