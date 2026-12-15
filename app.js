@@ -33,7 +33,7 @@
   }
 
   // ============================================================
-  // 2. HOVER-RAISE PIXEL BOARD (Pulse + Diagonal Wave + Click Ripple)
+  // 2. HOVER-RAISE PIXEL BOARD (Balanced Pulse + Click Ripple)
   // ============================================================
   (function initPixelBoard() {
     const canvas = document.createElement('canvas');
@@ -77,6 +77,7 @@
             x: c * pix,
             y: r * pix,
             phase: Math.random() * Math.PI * 2,
+            speed: 0.55 + Math.random() * 0.45,
             baseBright: 0.03 + Math.random() * 0.04,
             isCyber: Math.random() < 0.12
           });
@@ -122,14 +123,10 @@
       for (const p of pixels) {
         let fxBoost = 0;
         if (!prefersReducedMotion) {
-          const cyberMult = p.isCyber ? 1.3 : 1.0;
+          const cyberMult = p.isCyber ? 1.2 : 1.0;
 
-          // Original subtle per-box pulse
-          fxBoost += Math.sin(time * 0.35 + p.phase) * 0.018;
-
-          // Subtle diagonal wave
-          const diagPhase = p.c * 0.35 + p.r * 0.25;
-          fxBoost += Math.sin(diagPhase - time * 1.35) * 0.026 * cyberMult;
+          // Balanced per-box pulse (midpoint between original and PULSE+)
+          fxBoost += Math.sin(time * p.speed + p.phase) * 0.036 * cyberMult;
 
           // Reactive click ripple
           for (const rp of ripples) {
