@@ -88,8 +88,8 @@
     function getFill(p, alpha) {
       if (isLight) {
         const lightAlpha = p.isCyber
-          ? Math.min(0.65, alpha * 1.65)
-          : Math.min(0.60, alpha * 1.55);
+          ? Math.min(0.72, alpha * 2.15)
+          : Math.min(0.68, alpha * 2.05);
         return p.isCyber
           ? `rgba(91, 67, 122, ${lightAlpha})`
           : `rgba(59, 82, 43, ${lightAlpha})`;
