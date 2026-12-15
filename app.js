@@ -33,7 +33,7 @@
   }
 
   // ============================================================
-  // 2. HOVER-RAISE PIXEL BOARD (Toned Down for Readability)
+  // 2. HOVER-RAISE PIXEL BOARD (Pulse + Diagonal Wave + Click Ripple)
   // ============================================================
   (function initPixelBoard() {
     const canvas = document.createElement('canvas');
@@ -46,12 +46,18 @@
     let cols = 0;
     let rows = 0;
     let pixels = [];
+    let ripples = [];
     let mouseX = -999;
     let mouseY = -999;
     let lastMouseMove = 0;
     let lastDraw = 0;
-    const hoverRadius = 72;
+    const hoverRadius = 76;
     const hoverRadiusSq = hoverRadius * hoverRadius;
+
+    function spawnRipple(x, y) {
+      ripples.push({ x, y, start: performance.now() });
+      if (ripples.length > 6) ripples.shift();
+    }
 
     function resize() {
       const dpr = window.devicePixelRatio || 1;
@@ -66,10 +72,12 @@
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
           pixels.push({
+            r,
+            c,
             x: c * pix,
             y: r * pix,
             phase: Math.random() * Math.PI * 2,
-            baseBright: 0.025 + Math.random() * 0.035,
+            baseBright: 0.03 + Math.random() * 0.04,
             isCyber: Math.random() < 0.12
           });
         }
@@ -79,8 +87,8 @@
     function getFill(p, alpha) {
       if (isLight) {
         return p.isCyber
-          ? `rgba(91, 67, 122, ${alpha * 0.75})`
-          : `rgba(59, 82, 43, ${alpha * 0.7})`;
+          ? `rgba(91, 67, 122, ${alpha * 0.85})`
+          : `rgba(59, 82, 43, ${alpha * 0.78})`;
       }
       return p.isCyber
         ? `rgba(212, 191, 228, ${alpha})`
@@ -97,8 +105,9 @@
       if (!prefersReducedMotion) {
         requestAnimationFrame(draw);
       }
+      const hasRipples = ripples.length > 0;
       const isMouseActive = now - lastMouseMove < 400;
-      if (!isMouseActive && now - lastDraw < 45 && lastDraw !== 0) {
+      if (!isMouseActive && !hasRipples && now - lastDraw < 33 && lastDraw !== 0) {
         return;
       }
       lastDraw = now;
@@ -108,16 +117,43 @@
       ctx.clearRect(0, 0, w, h);
       const time = (now || performance.now()) / 1000;
 
+      ripples = ripples.filter((rp) => (now - rp.start) < 1800);
+
       for (const p of pixels) {
-        const wave = prefersReducedMotion ? 0 : Math.sin(time * 0.35 + p.phase) * 0.018;
+        let fxBoost = 0;
+        if (!prefersReducedMotion) {
+          const cyberMult = p.isCyber ? 1.3 : 1.0;
+
+          // Original subtle per-box pulse
+          fxBoost += Math.sin(time * 0.35 + p.phase) * 0.018;
+
+          // Subtle diagonal wave
+          const diagPhase = p.c * 0.35 + p.r * 0.25;
+          fxBoost += Math.sin(diagPhase - time * 1.35) * 0.026 * cyberMult;
+
+          // Reactive click ripple
+          for (const rp of ripples) {
+            const elapsed = (now - rp.start) / 1000;
+            const radius = elapsed * 260;
+            const rdx = p.x + pix / 2 - rp.x;
+            const rdy = p.y + pix / 2 - rp.y;
+            const dist = Math.sqrt(rdx * rdx + rdy * rdy);
+            const band = Math.abs(dist - radius);
+            if (band < 48) {
+              const fade = Math.max(0, 1 - elapsed / 1.8);
+              fxBoost += (1 - band / 48) * 0.18 * fade;
+            }
+          }
+        }
+
         const dx = p.x + pix / 2 - mouseX;
         const dy = p.y + pix / 2 - mouseY;
         const distSq = dx * dx + dy * dy;
         let mouseBoost = 0;
         if (distSq < hoverRadiusSq) {
-          mouseBoost = (1 - Math.sqrt(distSq) / hoverRadius) * 0.22;
+          mouseBoost = (1 - Math.sqrt(distSq) / hoverRadius) * 0.24;
         }
-        const bright = Math.max(0.015, Math.min(0.42, p.baseBright + wave + mouseBoost));
+        const bright = Math.max(0.015, Math.min(0.45, p.baseBright + fxBoost + mouseBoost));
 
         if (mouseBoost > 0.02 && !prefersReducedMotion) {
           const raise = Math.min(4, mouseBoost * 16);
@@ -137,6 +173,9 @@
       mouseY = e.clientY;
       lastMouseMove = performance.now();
     }, { passive: true });
+    window.addEventListener('click', (e) => {
+      spawnRipple(e.clientX, e.clientY);
+    });
     window.addEventListener('mouseleave', () => {
       mouseX = -999;
       mouseY = -999;
