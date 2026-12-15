@@ -87,9 +87,12 @@
 
     function getFill(p, alpha) {
       if (isLight) {
+        const lightAlpha = p.isCyber
+          ? Math.min(0.65, alpha * 1.65)
+          : Math.min(0.60, alpha * 1.55);
         return p.isCyber
-          ? `rgba(91, 67, 122, ${alpha * 0.85})`
-          : `rgba(59, 82, 43, ${alpha * 0.78})`;
+          ? `rgba(91, 67, 122, ${lightAlpha})`
+          : `rgba(59, 82, 43, ${lightAlpha})`;
       }
       return p.isCyber
         ? `rgba(212, 191, 228, ${alpha})`
@@ -98,7 +101,7 @@
 
     function getShadow(alpha) {
       return isLight
-        ? `rgba(10, 0, 26, ${alpha * 0.22})`
+        ? `rgba(10, 0, 26, ${alpha * 0.32})`
         : `rgba(0, 0, 0, ${alpha * 0.45})`;
     }
 
